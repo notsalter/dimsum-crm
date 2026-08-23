@@ -1,0 +1,13 @@
+app/config/config.php
+storage/payment_proofs/*
+!storage/payment_proofs/.gitkeep
+AGENTS.md
+CLAUDE.md
+.claude/
+.agents/
+docs/PROGRESS.md
+*.log
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini
