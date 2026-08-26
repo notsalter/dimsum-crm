@@ -13,6 +13,10 @@ ob_start();
 </p>
 
 <div class="mt-6 grid gap-3 sm:grid-cols-2">
+    <a href="/klien/checkout.php" class="rounded-lg border border-slate-200 bg-white p-5 hover:border-slate-400">
+        <span class="font-medium text-slate-900">Pemesanan & BYOB</span>
+        <span class="mt-1 block text-sm text-slate-500">Rancang paket katering kustom dan tinjau total harga.</span>
+    </a>
     <a href="/klien/catalog.php" class="rounded-lg border border-slate-200 bg-white p-5 hover:border-slate-400">
         <span class="font-medium text-slate-900">Lihat katalog</span>
         <span class="mt-1 block text-sm text-slate-500">Daftar produk dan harga.</span>
