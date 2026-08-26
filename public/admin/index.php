@@ -9,7 +9,13 @@ ob_start();
 ?>
 <h1 class="text-2xl font-semibold tracking-tight">Dashboard Admin</h1>
 <p class="mt-2 text-slate-600"><?= e(auth_user()['name']) ?></p>
-<p class="mt-6 text-sm text-slate-500">Belum ada modul yang terpasang.</p>
+
+<div class="mt-6 grid gap-3 sm:grid-cols-2">
+    <a href="/admin/products/" class="rounded-lg border border-slate-200 bg-white p-5 hover:border-slate-400">
+        <span class="font-medium text-slate-900">Kelola produk</span>
+        <span class="mt-1 block text-sm text-slate-500">Katalog, harga, dan komponen BYOB.</span>
+    </a>
+</div>
 <?php
 $content = ob_get_clean();
 
