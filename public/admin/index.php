@@ -15,6 +15,10 @@ ob_start();
         <span class="font-medium text-slate-900">Kelola produk</span>
         <span class="mt-1 block text-sm text-slate-500">Katalog, harga, dan komponen BYOB.</span>
     </a>
+    <a href="/admin/capacity/" class="rounded-lg border border-slate-200 bg-white p-5 hover:border-slate-400">
+        <span class="font-medium text-slate-900">Kapasitas produksi</span>
+        <span class="mt-1 block text-sm text-slate-500">Monitoring kuota 60 hari ke depan dan override kapasitas.</span>
+    </a>
 </div>
 <?php
 $content = ob_get_clean();
