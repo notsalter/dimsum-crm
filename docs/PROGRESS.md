@@ -17,7 +17,7 @@
 | S9  | Order creation           | AWAITING_REVIEW | order-creation | both catalog blockers resolved here |
 | S10 | Payment proof upload     | AWAITING_REVIEW | payment-proof | MIME/size validation, randomized storage, ownership-checked proof serving |
 | S11 | Admin order queue        | AWAITING_REVIEW | order-queue | read-only queue, status/date filters, paginated list, order detail with payment proof preview |
-| S12 | Status transitions       | TODO |  |  |
+| S12 | Status transitions       | AWAITING_REVIEW | status-transitions | explicit whitelist, transactional verify/reject/cancel/complete, client re-upload |
 | S13 | Client order views       | TODO |  |  |
 | S14 | Back-office order entry  | TODO |  |  |
 | S15 | Invoice                  | TODO |  |  |
@@ -63,5 +63,9 @@ S11 built on branch order-queue, two commits, not merged.
   derived packaging fee, status history, and payment proof preview (image/PDF via proof.php).
 - tests/test_order_queries.php: 14 checks pass, exit 0.
 
-Review, then start S12 (Claude Opus: order status transitions).
+S12 implemented on branch status-transitions. All status changes pass through
+ORDER_TRANSITIONS; verification commits capacity and status atomically, rejection
+and cancellation are transactional, and rejected clients can re-upload proof.
+tests/test_status_transitions.php covers the whitelist, capacity restoration,
+atomic full-date rejection, and client re-upload path.
 

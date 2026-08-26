@@ -1,12 +1,21 @@
 <?php
 
 require_once __DIR__ . '/../lib/db.php';
+require_once __DIR__ . '/capacity.php';
 require_once __DIR__ . '/pricing.php';
 require_once __DIR__ . '/products.php';
 
 // PRD §5.3 — every order starts here. Nothing in this file advances it; that is
 // S12's transition whitelist.
 const ORDER_STATUS_PENDING = 'Menunggu Verifikasi';
+
+const ORDER_TRANSITIONS = [
+    'Menunggu Verifikasi' => ['Diproses', 'Ditolak', 'Dibatalkan'],
+    'Ditolak'             => ['Menunggu Verifikasi', 'Dibatalkan'],
+    'Diproses'            => ['Selesai', 'Dibatalkan'],
+    'Selesai'             => [],
+    'Dibatalkan'          => [],
+];
 
 // PRD §7.3 ENUM. Checked here because the server is the authority on what it
 // stores, not because the form is untrusted.
@@ -97,6 +106,149 @@ function create_order(PDO $db, int $userId, array $payload): int
         // actually guarantees the number: this covers a competing transaction that
         // committed between the read and the insert.
         return order_insert($db, $userId, $deliveryDate, $deliveryMethod, $notes, $paymentProof, $quote);
+    }
+}
+
+function verify_order(PDO $db, int $orderId, int $adminId): void
+{
+    $db->beginTransaction();
+
+    try {
+        $order = order_for_transition($db, $orderId);
+        order_assert_transition($order['status'], 'Diproses');
+
+        capacity_commit($db, $order['delivery_date'], (int) $order['total_pcs']);
+
+        $stmt = $db->prepare(
+            "UPDATE orders
+             SET status = 'Diproses', verified_by = :admin_id, verified_at = NOW(),
+                 rejection_reason = NULL
+             WHERE id = :id"
+        );
+        $stmt->execute(['admin_id' => $adminId, 'id' => $orderId]);
+        $db->commit();
+    } catch (Throwable $ex) {
+        $db->rollBack();
+        throw $ex;
+    }
+}
+
+function reject_order(PDO $db, int $orderId, string $reason): void
+{
+    $reason = trim($reason);
+    if ($reason === '') {
+        throw new InvalidArgumentException('Alasan penolakan wajib diisi.');
+    }
+
+    $db->beginTransaction();
+
+    try {
+        $order = order_for_transition($db, $orderId);
+        order_assert_transition($order['status'], 'Ditolak');
+
+        $stmt = $db->prepare(
+            "UPDATE orders
+             SET status = 'Ditolak', rejection_reason = :reason
+             WHERE id = :id"
+        );
+        $stmt->execute(['reason' => $reason, 'id' => $orderId]);
+        $db->commit();
+    } catch (Throwable $ex) {
+        $db->rollBack();
+        throw $ex;
+    }
+}
+
+function cancel_order(PDO $db, int $orderId): void
+{
+    $db->beginTransaction();
+
+    try {
+        $order = order_for_transition($db, $orderId);
+        order_assert_transition($order['status'], 'Dibatalkan');
+
+        if ($order['status'] === 'Diproses') {
+            capacity_release($db, $order['delivery_date'], (int) $order['total_pcs']);
+        }
+
+        $stmt = $db->prepare("UPDATE orders SET status = 'Dibatalkan' WHERE id = :id");
+        $stmt->execute(['id' => $orderId]);
+        $db->commit();
+    } catch (Throwable $ex) {
+        $db->rollBack();
+        throw $ex;
+    }
+}
+
+function complete_order(PDO $db, int $orderId): void
+{
+    transition_order($db, $orderId, 'Selesai');
+}
+
+function resubmit_order(PDO $db, int $orderId, int $userId, string $paymentProof): void
+{
+    if ($paymentProof === '') {
+        throw new InvalidArgumentException('Bukti pembayaran wajib diunggah.');
+    }
+
+    $db->beginTransaction();
+
+    try {
+        $order = order_for_transition($db, $orderId);
+        if ((int) $order['user_id'] !== $userId) {
+            throw new RuntimeException('Pesanan tidak ditemukan.');
+        }
+        order_assert_transition($order['status'], ORDER_STATUS_PENDING);
+
+        $stmt = $db->prepare(
+            "UPDATE orders
+             SET status = 'Menunggu Verifikasi', payment_proof = :proof,
+                 rejection_reason = NULL
+             WHERE id = :id"
+        );
+        $stmt->execute(['proof' => $paymentProof, 'id' => $orderId]);
+        $db->commit();
+    } catch (Throwable $ex) {
+        $db->rollBack();
+        throw $ex;
+    }
+}
+
+function transition_order(PDO $db, int $orderId, string $toStatus): void
+{
+    $db->beginTransaction();
+
+    try {
+        $order = order_for_transition($db, $orderId);
+        order_assert_transition($order['status'], $toStatus);
+        $stmt = $db->prepare('UPDATE orders SET status = :status WHERE id = :id');
+        $stmt->execute(['status' => $toStatus, 'id' => $orderId]);
+        $db->commit();
+    } catch (Throwable $ex) {
+        $db->rollBack();
+        throw $ex;
+    }
+}
+
+function order_for_transition(PDO $db, int $orderId): array
+{
+    $stmt = $db->prepare(
+        'SELECT id, user_id, status, delivery_date, total_pcs
+         FROM orders WHERE id = :id LIMIT 1 FOR UPDATE'
+    );
+    $stmt->execute(['id' => $orderId]);
+    $order = $stmt->fetch();
+    if ($order === false) {
+        throw new InvalidArgumentException('Pesanan tidak ditemukan.');
+    }
+
+    return $order;
+}
+
+function order_assert_transition(string $fromStatus, string $toStatus): void
+{
+    if (!in_array($toStatus, ORDER_TRANSITIONS[$fromStatus] ?? [], true)) {
+        throw new InvalidArgumentException('Perubahan status dari "' . $fromStatus . '" ke "' . $toStatus . '" tidak diizinkan.');
     }
 }
 
