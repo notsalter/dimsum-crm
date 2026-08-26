@@ -11,6 +11,13 @@
         </a>
     </div>
 
+    <!-- S9 wires the review screen to POST here. The form wraps the review modal as
+         well as the configurator, so the confirm button inside the modal submits the
+         same fields. enctype is multipart for the payment proof input, which S10
+         starts reading. -->
+    <form id="order-form" method="post" action="/klien/checkout.php" enctype="multipart/form-data">
+        <?= csrf_field() ?>
+
     <!-- Review Screen Modal / Overlay -->
     <div id="review-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
         <div class="w-full max-w-2xl rounded-xl bg-white p-6 shadow-2xl">
@@ -87,15 +94,20 @@
                     </div>
                 </div>
 
-                <!-- Submission Guard Notice (S8 Stop Notice) -->
-                <div class="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800">
-                    ℹ️ <strong>Review Mode (S8):</strong> Formulir pemesanan berakhir pada layar tinjauan ini. Pembuatan dan penyimpanan pesanan ke basis data akan diaktifkan pada irisan berikutnya (S9).
+                <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+                    Total di atas dihitung ulang di server saat Anda mengirim pesanan, dan nilai server
+                    yang disimpan (PRD §2.2). Pesanan masuk dengan status
+                    <strong>Menunggu Verifikasi</strong>.
                 </div>
             </div>
 
             <div class="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-4">
                 <button type="button" id="btn-back-to-edit" class="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                     Ubah Pesanan
+                </button>
+                <button type="submit" id="btn-submit-order"
+                        class="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">
+                    Kirim Pesanan
                 </button>
             </div>
         </div>
@@ -313,6 +325,7 @@
             </div>
         </div>
     </div>
+    </form>
 </div>
 
 <script src="/assets/js/byob.js"></script>

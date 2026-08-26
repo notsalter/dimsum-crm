@@ -20,3 +20,8 @@ const DB_CHARSET = 'utf8mb4';
 const BOX_FEE          = 1000;   // PRD §3.1
 const PROMO_THRESHOLD  = 150000; // PRD §3.3
 const DEFAULT_CAPACITY = 300;    // PRD §4
+
+// PRD §3.3 records the waived packaging as an IDR 0.00 order line, and
+// order_items.product_id is NOT NULL, so that line needs a real products row.
+// This is how app/services/orders.php finds it — it must match db/seed.sql.
+const LARGE_BOX_PRODUCT_NAME = 'Kotak Besar (Promo)';
