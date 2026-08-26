@@ -11,7 +11,13 @@ ob_start();
 <p class="mt-2 text-slate-600">
     <?= e(auth_user()['business_name']) ?> &middot; PIC <?= e(auth_user()['name']) ?>
 </p>
-<p class="mt-6 text-sm text-slate-500">Katalog dan pemesanan belum tersedia.</p>
+
+<div class="mt-6 grid gap-3 sm:grid-cols-2">
+    <a href="/klien/catalog.php" class="rounded-lg border border-slate-200 bg-white p-5 hover:border-slate-400">
+        <span class="font-medium text-slate-900">Lihat katalog</span>
+        <span class="mt-1 block text-sm text-slate-500">Daftar produk dan harga.</span>
+    </a>
+</div>
 <?php
 $content = ob_get_clean();
 
