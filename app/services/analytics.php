@@ -141,3 +141,4 @@ function client_360_find(PDO $db, int $clientId): ?array
 
     return $client;
 }
+

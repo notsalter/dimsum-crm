@@ -273,3 +273,4 @@ $tierClass = $tierBadges[$client['tier_label']] ?? $tierBadges['Bronze'];
         </table>
     </div>
 </div>
+

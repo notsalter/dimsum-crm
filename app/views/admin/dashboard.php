@@ -182,3 +182,4 @@ if (!empty($lastCalculatedAt)) {
         </table>
     </div>
 </div>
+

@@ -201,3 +201,4 @@ if ($failures) {
 }
 echo "all analytics and client 360 checks passed\n";
 exit(0);
+
