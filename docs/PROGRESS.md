@@ -21,7 +21,7 @@
 | S13 | Client order views       | DONE | client-order-views | client order list, detail view with items & derived packaging fee, rejection reason & re-upload form |
 | S14 | Back-office order entry  | AWAITING_REVIEW | back-office-order-entry | reuses S8 configurator and existing quote/order/capacity services |
 | S15 | Invoice                  | DONE | native-invoice | invoice data assembly, print-friendly single-page view with logo, delivery channel, itemised lines + IDR 0 promo line, @media print CSS |
-| S16 | Interaction log          | TODO |  |  |
+| S16 | Interaction log          | AWAITING_REVIEW | interaction-log | admin-only form/list, fixed type whitelist, records admin_id |
 | S17 | RFM engine               | TODO |  |  |
 | S18 | Analytics + client 360   | TODO |  |  |
 | S19 | Black box testing        | TODO |  |  |
@@ -61,7 +61,11 @@ S15 built on branch native-invoice, two commits, not merged.
 - Linked "Cetak Invoice" from admin order detail and client order detail views.
 - tests/test_invoice.php: 18 checks pass, exit 0.
 
-Review, then start S16 (Claude Opus: client interaction log).
+S16 implemented on branch interaction-log. The service validates client/admin
+roles and the four PRD interaction types, records admin_id, and supplies a
+paginated admin-only form and list. No client-facing route or view exposes the log.
+tests/test_interactions.php verifies service validation, joins, pagination,
+guards, CSRF, and absence from all client-facing PHP files.
 
 
 
