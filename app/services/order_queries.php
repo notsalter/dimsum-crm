@@ -59,9 +59,12 @@ function orders_page(PDO $db, array $filters, int $limit, int $offset): array
                    o.delivery_method, o.total_pcs, o.total_amount, o.promo_applied,
                    o.payment_proof, o.verified_by, o.verified_at, o.rejection_reason,
                    o.status, o.notes, o.created_at, o.updated_at,
-                   u.name AS client_name, u.business_name, u.email AS client_email, u.phone AS client_phone
+                   u.name AS client_name, u.business_name, u.email AS client_email, u.phone AS client_phone,
+                   COALESCE(rfm.tier_label, 'Bronze') AS tier_label,
+                   COALESCE(rfm.is_at_risk, 0) AS is_at_risk
             FROM orders o
             JOIN users u ON u.id = o.user_id
+            LEFT JOIN crm_rfm_metrics rfm ON rfm.user_id = o.user_id
             {$whereClause}
             ORDER BY o.id DESC
             LIMIT :limit OFFSET :offset";
@@ -98,10 +101,13 @@ function order_find_with_details(PDO $db, int $orderId, ?int $userId = null): ?a
                    o.status, o.notes, o.created_at, o.updated_at,
                    u.name AS client_name, u.business_name, u.email AS client_email,
                    u.phone AS client_phone, u.company_address,
-                   v.name AS verifier_name
+                   v.name AS verifier_name,
+                   COALESCE(rfm.tier_label, 'Bronze') AS tier_label,
+                   COALESCE(rfm.is_at_risk, 0) AS is_at_risk
             FROM orders o
             JOIN users u ON u.id = o.user_id
             LEFT JOIN users v ON v.id = o.verified_by
+            LEFT JOIN crm_rfm_metrics rfm ON rfm.user_id = o.user_id
             WHERE {$whereClause}
             LIMIT 1";
 
