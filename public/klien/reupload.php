@@ -17,7 +17,7 @@ csrf_verify();
 $orderId = filter_input(INPUT_POST, 'order_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if ($orderId === false || $orderId === null) {
     flash('Pesanan tidak ditemukan.', 'error');
-    redirect('/klien/');
+    redirect('/klien/orders/');
 }
 
 $proof = null;
@@ -32,4 +32,4 @@ try {
     flash($ex->getMessage(), 'error');
 }
 
-redirect('/klien/');
+redirect('/klien/orders/detail.php?id=' . $orderId);
