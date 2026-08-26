@@ -95,3 +95,4 @@ function invoice_assemble(PDO $db, int $orderId, ?int $userId = null, bool $isAd
         ],
     ];
 }
+

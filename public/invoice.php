@@ -32,3 +32,4 @@ if ($invoice === null) {
 }
 
 require __DIR__ . '/../app/views/invoice/print.php';
+

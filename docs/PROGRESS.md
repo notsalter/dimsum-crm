@@ -20,7 +20,7 @@
 | S12 | Status transitions       | AWAITING_REVIEW | status-transitions | explicit whitelist, transactional verify/reject/cancel/complete, client re-upload |
 | S13 | Client order views       | DONE | client-order-views | client order list, detail view with items & derived packaging fee, rejection reason & re-upload form |
 | S14 | Back-office order entry  | AWAITING_REVIEW | back-office-order-entry | reuses S8 configurator and existing quote/order/capacity services |
-| S15 | Invoice                  | TODO |  |  |
+| S15 | Invoice                  | DONE | native-invoice | invoice data assembly, print-friendly single-page view with logo, delivery channel, itemised lines + IDR 0 promo line, @media print CSS |
 | S16 | Interaction log          | TODO |  |  |
 | S17 | RFM engine               | TODO |  |  |
 | S18 | Analytics + client 360   | TODO |  |  |
@@ -49,22 +49,19 @@ per-piece steam and lumpia, so nothing here was invented — but §3.2 is the
 catalog table an examiner will read.
 
 ## Handoff
-S13 built on branch client-order-views, one commit, not merged.
-- Reuses app/services/order_queries.php with user_id scoping for all queries.
-- public/klien/orders/index.php + app/views/klien/orders/index.php:
-  Client order list with status filter, status badges (with re-upload notice for rejected orders),
-  formatted delivery date, item count, and total amount.
-- public/klien/orders/detail.php + app/views/klien/orders/detail.php:
-  Client order detail view with items breakdown, derived packaging box fees,
-  proof preview (via proof.php), and an interactive re-upload form displaying the rejection
-  reason when status is 'Ditolak' (posting to public/klien/reupload.php).
-- public/klien/index.php: added "Pesanan saya" card to dashboard.
-- tests/test_client_orders.php: 10 checks pass (guard on line 1, client data isolation, cross-client detail protection, rejection reason & items rendering).
+S15 built on branch native-invoice, two commits, not merged.
+- app/services/invoice.php:
+  invoice_assemble() builds structured data (seller details, client PIC and company
+  profile, delivery schedule & method, itemised lines including the IDR 0.00 promo packaging line,
+  derived box fee, and payment info). Access is restricted to the owning client or any admin.
+- public/invoice.php + app/views/invoice/print.php:
+  Print-friendly view with vector logo, invoice header, client & delivery cards, itemised table,
+  financial breakdown, payment instructions, and @media print CSS (clean single page A4, .no-print
+  actions bar).
+- Linked "Cetak Invoice" from admin order detail and client order detail views.
+- tests/test_invoice.php: 18 checks pass, exit 0.
 
-S14 implemented on branch back-office-order-entry. Admin selects a registered
-client and reuses the S8 configurator; authoritative pricing remains exclusively
-in byob_quote()/create_order(). Capacity override uses capacity_override().
-tests/test_back_office_order.php verifies guards, CSRF, reuse, service calls,
-and the absence of duplicated pricing constants.
+Review, then start S16 (Claude Opus: client interaction log).
+
 
 
