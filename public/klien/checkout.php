@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../app/lib/csrf.php';
 require_once __DIR__ . '/../../app/lib/flash.php';
 require_once __DIR__ . '/../../app/lib/helpers.php';
 require_once __DIR__ . '/../../app/lib/validate.php';
+require_once __DIR__ . '/../../app/lib/upload.php';
 require_once __DIR__ . '/../../app/lib/db.php';
 require_once __DIR__ . '/../../app/config/config.php';
 require_once __DIR__ . '/../../app/services/products.php';
@@ -13,6 +14,7 @@ $db = db();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
+    $paymentProof = null;
 
     // A stepper left at zero is not an order line, so those are dropped rather
     // than sent on for byob_quote() to reject.
@@ -25,11 +27,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
+        $paymentProof = upload_payment_proof($_FILES['payment_proof'] ?? []);
         $orderId = create_order($db, (int) auth_user()['id'], [
             'lines'           => $lines,
             'delivery_date'   => post_string('delivery_date'),
             'delivery_method' => post_string('delivery_method'),
             'notes'           => post_string('notes'),
+            'payment_proof'   => $paymentProof,
             // Nothing here reads a client total. The form has no total field, and
             // create_order() would ignore one anyway (PRD §2.2).
         ]);
@@ -44,11 +48,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
         redirect('/klien/');
     } catch (InvalidArgumentException $ex) {
+        if ($paymentProof !== null) {
+            @unlink(__DIR__ . '/../../storage/payment_proofs/' . $paymentProof);
+        }
         // Only bad input is reported back. A missing packaging product or a driver
         // fault is a deployment problem, not something the client can act on, so
         // those propagate instead of being flashed as advice.
         flash($ex->getMessage(), 'error');
         redirect('/klien/checkout.php');
+    } catch (Throwable $ex) {
+        if ($paymentProof !== null) {
+            @unlink(__DIR__ . '/../../storage/payment_proofs/' . $paymentProof);
+        }
+        throw $ex;
     }
 }
 
