@@ -22,7 +22,7 @@
 | S14 | Back-office order entry  | AWAITING_REVIEW | back-office-order-entry | reuses S8 configurator and existing quote/order/capacity services |
 | S15 | Invoice                  | DONE | native-invoice | invoice data assembly, print-friendly single-page view with logo, delivery channel, itemised lines + IDR 0 promo line, @media print CSS |
 | S16 | Interaction log          | AWAITING_REVIEW | interaction-log | admin-only form/list, fixed type whitelist, records admin_id |
-| S17 | RFM engine               | TODO |  |  |
+| S17 | RFM engine               | DONE | rfm-engine | pure scoring + DB recalculation, 61 checks pass, upsert idempotent |
 | S18 | Analytics + client 360   | TODO |  |  |
 | S19 | Black box testing        | TODO |  |  |
 | S20 | Demo seed                | TODO |  |  |
@@ -49,23 +49,19 @@ per-piece steam and lumpia, so nothing here was invented — but §3.2 is the
 catalog table an examiner will read.
 
 ## Handoff
-S15 built on branch native-invoice, two commits, not merged.
-- app/services/invoice.php:
-  invoice_assemble() builds structured data (seller details, client PIC and company
-  profile, delivery schedule & method, itemised lines including the IDR 0.00 promo packaging line,
-  derived box fee, and payment info). Access is restricted to the owning client or any admin.
-- public/invoice.php + app/views/invoice/print.php:
-  Print-friendly view with vector logo, invoice header, client & delivery cards, itemised table,
-  financial breakdown, payment instructions, and @media print CSS (clean single page A4, .no-print
-  actions bar).
-- Linked "Cetak Invoice" from admin order detail and client order detail views.
-- tests/test_invoice.php: 18 checks pass, exit 0.
+S17 built on branch rfm-engine, one commit, not merged.
+- app/services/rfm.php:
+  rfm_score_dimensions(int, int, string): pure function, no DB. Scores R/F/M per
+  PRD §9.1 bands (inclusive boundaries), derives segment + tier per §9.2, sets
+  is_at_risk = 1 where R <= 2 AND F >= 3. Uses bccomp for DECIMAL monetary.
+  rfm_recalculate(PDO): aggregates only 'Selesai' orders per client via LEFT JOIN,
+  clients with zero completed orders get R=1/F=1/M=1. Upserts crm_rfm_metrics
+  (ON DUPLICATE KEY UPDATE), stamps calculated_at.
+- tests/test_rfm.php: 61 checks, exit 0.
+  Fixtures: boundary client (15 days, 8 orders, IDR 1,000,000 → 555 / Champions / Gold),
+  at-risk client (61 days, 5 orders, IDR 600,000 → 144 / Loyal / Silver / at-risk),
+  zero-order client (→ 111 / New / Bronze), cancelled-only client (3 Dibatalkan → 111 / Bronze).
+  All boundary scores (2/3/4) tested. Idempotent upsert verified: second run produces
+  identical row count and scores.
 
-S16 implemented on branch interaction-log. The service validates client/admin
-roles and the four PRD interaction types, records admin_id, and supplies a
-paginated admin-only form and list. No client-facing route or view exposes the log.
-tests/test_interactions.php verifies service validation, joins, pagination,
-guards, CSRF, and absence from all client-facing PHP files.
-
-
-
+Review, then start S18 (analytics dashboard + client 360).
