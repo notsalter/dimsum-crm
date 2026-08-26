@@ -1,13 +1,22 @@
+<?php
+$checkoutAction = $checkoutAction ?? '/klien/checkout.php';
+$capacityUrl = $capacityUrl ?? '/klien/api/capacity.php';
+$checkoutActor = $checkoutActor ?? (auth_user()['name'] . ' (' . auth_user()['business_name'] . ')');
+$checkoutHeading = $checkoutHeading ?? 'Pemesanan & BYOB Configurator';
+$checkoutBackUrl = $checkoutBackUrl ?? '/klien/catalog.php';
+$checkoutBackLabel = $checkoutBackLabel ?? 'Lihat Katalog Lengkap';
+$isAdminEntry = $isAdminEntry ?? false;
+?>
 <div class="mx-auto max-w-5xl">
     <div class="mb-6 flex items-center justify-between">
         <div>
-            <h1 class="text-2xl font-semibold tracking-tight">Pemesanan & BYOB Configurator</h1>
+            <h1 class="text-2xl font-semibold tracking-tight"><?= e($checkoutHeading) ?></h1>
             <p class="mt-1 text-sm text-slate-600">
                 Pilih menu katering kustom (BYOB) atau platter, tentukan tanggal pengiriman, dan tinjau total tagihan.
             </p>
         </div>
-        <a href="/klien/catalog.php" class="text-sm text-slate-500 hover:text-slate-900">
-            &larr; Lihat Katalog Lengkap
+        <a href="<?= e($checkoutBackUrl) ?>" class="text-sm text-slate-500 hover:text-slate-900">
+            &larr; <?= e($checkoutBackLabel) ?>
         </a>
     </div>
 
@@ -15,8 +24,21 @@
          well as the configurator, so the confirm button inside the modal submits the
          same fields. enctype is multipart for the payment proof input, which S10
          starts reading. -->
-    <form id="order-form" method="post" action="/klien/checkout.php" enctype="multipart/form-data">
+    <form id="order-form" method="post" action="<?= e($checkoutAction) ?>" enctype="multipart/form-data">
         <?= csrf_field() ?>
+        <?php if ($isAdminEntry): ?>
+            <div class="mb-6 rounded-lg border border-slate-200 bg-white p-5">
+                <label for="client_id" class="block text-sm font-medium text-slate-700">Klien</label>
+                <select id="client_id" name="client_id" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
+                    <option value="">-- Pilih Klien --</option>
+                    <?php foreach ($clients as $client): ?>
+                        <option value="<?= e($client['id']) ?>" <?= old('client_id') === (string) $client['id'] ? 'selected' : '' ?>>
+                            <?= e($client['business_name']) ?> - <?= e($client['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        <?php endif; ?>
 
     <!-- Review Screen Modal / Overlay -->
     <div id="review-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
@@ -39,7 +61,7 @@
                     <div class="grid grid-cols-2 gap-3 text-xs">
                         <div>
                             <span class="text-slate-400">Pemesan:</span>
-                            <div class="font-medium text-slate-900"><?= e(auth_user()['name']) ?> (<?= e(auth_user()['business_name']) ?>)</div>
+                            <div class="font-medium text-slate-900"><?= e($checkoutActor) ?></div>
                         </div>
                         <div>
                             <span class="text-slate-400">Metode Pengiriman:</span>
@@ -264,6 +286,7 @@
                     </div>
                 </div>
 
+                <?php if (!$isAdminEntry): ?>
                 <!-- Payment Proof Upload -->
                 <div class="mt-5">
                     <label for="payment_proof" class="block text-xs font-medium text-slate-700">Unggah Bukti Transfer Pembayaran</label>
@@ -271,6 +294,23 @@
                            class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-xs text-slate-600 file:mr-3 file:rounded file:border-0 file:bg-slate-100 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200">
                     <p class="mt-1 text-[11px] text-slate-400">Format yang diterima: JPG, PNG, PDF (maksimal 2MB).</p>
                 </div>
+                <?php else: ?>
+                <div class="mt-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+                    Pesanan admin dicatat tanpa bukti transfer. Verifikasi pembayaran tetap dilakukan melalui antrean pesanan.
+                </div>
+                <label class="mt-4 flex items-start gap-3 rounded-lg border border-slate-200 p-4">
+                    <input type="checkbox" name="capacity_override" value="1" class="mt-0.5 rounded border-slate-300">
+                    <span class="text-xs text-slate-600">
+                        <span class="block font-medium text-slate-800">Override kapasitas tanggal ini</span>
+                        <span class="block">Gunakan hanya bila produksi menyetujui kapasitas tambahan.</span>
+                    </span>
+                </label>
+                <div class="mt-3">
+                    <label for="override_reason" class="block text-xs font-medium text-slate-700">Alasan override</label>
+                    <textarea id="override_reason" name="override_reason" rows="2"
+                              class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-xs"></textarea>
+                </div>
+                <?php endif; ?>
 
                 <!-- Notes -->
                 <div class="mt-4">
@@ -332,6 +372,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const catalog = <?= $catalogJson ?>;
+    const isAdminEntry = <?= $isAdminEntry ? 'true' : 'false' ?>;
     const qtyInputs = document.querySelectorAll('.qty-input');
     const deliverySelect = document.getElementById('delivery_date');
     const dateStatusBox = document.getElementById('date-status-box');
@@ -346,7 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let capacityByDate = {};
 
     // 1. Fetch Capacity Data from Endpoint
-    fetch('/klien/api/capacity.php')
+    fetch(<?= json_encode($capacityUrl) ?>)
         .then(res => res.json())
         .then(res => {
             if (res.success) {
@@ -365,12 +406,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const opt = document.createElement('option');
             opt.value = item.date;
             if (item.is_full) {
-                opt.disabled = true;
+                opt.disabled = !isAdminEntry;
                 opt.textContent = `${item.formatted_date} — Penuh (0 pcs)`;
             } else {
                 opt.textContent = `${item.formatted_date} — Tersisa ${item.remaining} pcs`;
             }
-            if (item.date === currentSelected && !item.is_full) {
+            if (item.date === currentSelected && (!item.is_full || isAdminEntry)) {
                 opt.selected = true;
             }
             deliverySelect.appendChild(opt);

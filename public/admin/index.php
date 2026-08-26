@@ -15,6 +15,10 @@ ob_start();
         <span class="font-medium text-slate-900">Antrean pesanan</span>
         <span class="mt-1 block text-sm text-slate-500">Daftar pesanan masuk, filter status, dan rincian bukti bayar.</span>
     </a>
+    <a href="/admin/orders/create.php" class="rounded-lg border border-slate-200 bg-white p-5 hover:border-slate-400">
+        <span class="font-medium text-slate-900">Catat pesanan</span>
+        <span class="mt-1 block text-sm text-slate-500">Pesanan walk-in atau telepon untuk klien terdaftar.</span>
+    </a>
     <a href="/admin/products/" class="rounded-lg border border-slate-200 bg-white p-5 hover:border-slate-400">
         <span class="font-medium text-slate-900">Kelola produk</span>
         <span class="mt-1 block text-sm text-slate-500">Katalog, harga, dan komponen BYOB.</span>
