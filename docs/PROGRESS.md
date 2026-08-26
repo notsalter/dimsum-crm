@@ -23,7 +23,7 @@
 | S15 | Invoice                  | DONE | native-invoice | invoice data assembly, print-friendly single-page view with logo, delivery channel, itemised lines + IDR 0 promo line, @media print CSS |
 | S16 | Interaction log          | AWAITING_REVIEW | interaction-log | admin-only form/list, fixed type whitelist, records admin_id |
 | S17 | RFM engine               | DONE | rfm-engine | pure scoring + DB recalculation, 61 checks pass, upsert idempotent |
-| S18 | Analytics + client 360   | TODO |  |  |
+| S18 | Analytics + client 360   | DONE | analytics-dashboard | admin dashboard with RFM tiers, recalculation trigger, at-risk list, unified client 360 view, queue tier badges |
 | S19 | Black box testing        | TODO |  |  |
 | S20 | Demo seed                | TODO |  |  |
 
@@ -49,19 +49,20 @@ per-piece steam and lumpia, so nothing here was invented — but §3.2 is the
 catalog table an examiner will read.
 
 ## Handoff
-S17 built on branch rfm-engine, one commit, not merged.
-- app/services/rfm.php:
-  rfm_score_dimensions(int, int, string): pure function, no DB. Scores R/F/M per
-  PRD §9.1 bands (inclusive boundaries), derives segment + tier per §9.2, sets
-  is_at_risk = 1 where R <= 2 AND F >= 3. Uses bccomp for DECIMAL monetary.
-  rfm_recalculate(PDO): aggregates only 'Selesai' orders per client via LEFT JOIN,
-  clients with zero completed orders get R=1/F=1/M=1. Upserts crm_rfm_metrics
-  (ON DUPLICATE KEY UPDATE), stamps calculated_at.
-- tests/test_rfm.php: 61 checks, exit 0.
-  Fixtures: boundary client (15 days, 8 orders, IDR 1,000,000 → 555 / Champions / Gold),
-  at-risk client (61 days, 5 orders, IDR 600,000 → 144 / Loyal / Silver / at-risk),
-  zero-order client (→ 111 / New / Bronze), cancelled-only client (3 Dibatalkan → 111 / Bronze).
-  All boundary scores (2/3/4) tested. Idempotent upsert verified: second run produces
-  identical row count and scores.
+S18 implemented on branch analytics-dashboard.
+- app/services/analytics.php:
+  analytics_last_calculated_at(), analytics_tier_counts(), analytics_segment_distribution(),
+  analytics_at_risk_clients(), client_360_find() aggregating client profile, RFM segmentation metrics,
+  order history, and interaction history.
+- public/admin/index.php + app/views/admin/dashboard.php:
+  Admin dashboard surfacing calculation staleness timestamp, "Hitung Ulang Segmentasi" trigger calling
+  rfm_recalculate(), summary cards for Gold/Silver/Bronze tiers and segments, and At-Risk accounts table.
+- public/admin/clients/detail.php + app/views/admin/clients/detail.php:
+  Unified Client 360 page displaying client profile, RFM scores breakdown, at-risk notification banner,
+  order history, interaction history, and in-place interaction form to log follow-up contacts.
+- app/services/order_queries.php + app/views/admin/orders/index.php:
+  Admin order queue displays tier badges (Bronze/Silver/Gold) and at-risk flag on every row per PRD §9.2.
+- tests/test_analytics.php: 27 checks pass (guards, tier queries, at-risk detection, and walkable retention loop).
 
-Review, then start S18 (analytics dashboard + client 360).
+Review, then start S19 (black box testing).
+

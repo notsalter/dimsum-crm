@@ -8,7 +8,12 @@
             <select id="user_id" name="user_id" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2">
                 <option value="">-- Pilih klien --</option>
                 <?php foreach ($clients as $client): ?>
-                    <option value="<?= e($client['id']) ?>" <?= old('user_id') === (string) $client['id'] ? 'selected' : '' ?>><?= e($client['business_name']) ?> - <?= e($client['name']) ?></option>
+                    <?php
+                    $isSelected = old('user_id') !== null
+                        ? old('user_id') === (string) $client['id']
+                        : (!empty($selectedUserId) && (int) $selectedUserId === (int) $client['id']);
+                    ?>
+                    <option value="<?= e($client['id']) ?>" <?= $isSelected ? 'selected' : '' ?>><?= e($client['business_name']) ?> - <?= e($client['name']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>

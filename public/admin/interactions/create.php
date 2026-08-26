@@ -33,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $clients = interaction_clients($db);
+$selectedUserId = get_int('user_id');
 $title = 'Catat Interaksi Klien';
 ob_start();
 require __DIR__ . '/../../../app/views/admin/interactions/form.php';

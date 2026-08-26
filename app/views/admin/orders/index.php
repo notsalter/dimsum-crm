@@ -9,6 +9,11 @@ $statusBadges = [
     'Ditolak'             => 'bg-rose-50 text-rose-800 border-rose-200',
     'Dibatalkan'          => 'bg-slate-100 text-slate-700 border-slate-200',
 ];
+$tierBadges = [
+    'Gold'   => 'bg-amber-100 text-amber-800 border-amber-300',
+    'Silver' => 'bg-slate-100 text-slate-700 border-slate-300',
+    'Bronze' => 'bg-orange-50 text-orange-800 border-orange-200',
+];
 ?>
 <div class="flex items-center justify-between">
     <div>
@@ -81,6 +86,7 @@ $statusBadges = [
                 $timeDeliv     = strtotime($order['delivery_date']);
                 $formattedDeliv = $daysIndo[(int) date('w', $timeDeliv)] . ', ' . date('j', $timeDeliv) . ' ' . $monthsIndo[(int) date('n', $timeDeliv)] . ' ' . date('Y', $timeDeliv);
                 $statusClass   = $statusBadges[$order['status']] ?? 'bg-slate-50 text-slate-700 border-slate-200';
+                $tierClass     = $tierBadges[$order['tier_label'] ?? 'Bronze'] ?? $tierBadges['Bronze'];
                 ?>
                 <tr class="hover:bg-slate-50">
                     <td class="px-4 py-3">
@@ -88,7 +94,19 @@ $statusBadges = [
                         <div class="text-xs text-slate-400"><?= e(date('d/m/Y H:i', strtotime($order['order_date']))) ?></div>
                     </td>
                     <td class="px-4 py-3">
-                        <div class="font-medium text-slate-900"><?= e($order['client_name']) ?></div>
+                        <div class="flex items-center gap-1.5">
+                            <a href="/admin/clients/detail.php?id=<?= e($order['user_id']) ?>" class="font-medium text-slate-900 hover:underline">
+                                <?= e($order['client_name']) ?>
+                            </a>
+                            <span class="inline-block rounded border px-1.5 py-0.5 text-[10px] font-semibold <?= $tierClass ?>">
+                                <?= e($order['tier_label'] ?? 'Bronze') ?>
+                            </span>
+                            <?php if (!empty($order['is_at_risk'])): ?>
+                                <span class="inline-block rounded border border-rose-300 bg-rose-50 px-1 py-0.5 text-[10px] font-bold text-rose-700" title="At-Risk Client">
+                                    At-Risk
+                                </span>
+                            <?php endif; ?>
+                        </div>
                         <div class="text-xs text-slate-500"><?= e($order['business_name']) ?></div>
                     </td>
                     <td class="px-4 py-3">
