@@ -25,3 +25,4 @@ require __DIR__ . '/../../../app/views/klien/orders/detail.php';
 $content = ob_get_clean();
 
 require __DIR__ . '/../../../app/views/layouts/main.php';
+

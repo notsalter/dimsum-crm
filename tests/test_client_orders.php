@@ -148,3 +148,4 @@ if ($failures !== []) {
 
 echo 'all client order view checks passed', PHP_EOL;
 exit(0);
+

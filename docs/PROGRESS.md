@@ -18,7 +18,7 @@
 | S10 | Payment proof upload     | AWAITING_REVIEW | payment-proof | MIME/size validation, randomized storage, ownership-checked proof serving |
 | S11 | Admin order queue        | AWAITING_REVIEW | order-queue | read-only queue, status/date filters, paginated list, order detail with payment proof preview |
 | S12 | Status transitions       | AWAITING_REVIEW | status-transitions | explicit whitelist, transactional verify/reject/cancel/complete, client re-upload |
-| S13 | Client order views       | TODO |  |  |
+| S13 | Client order views       | DONE | client-order-views | client order list, detail view with items & derived packaging fee, rejection reason & re-upload form |
 | S14 | Back-office order entry  | TODO |  |  |
 | S15 | Invoice                  | TODO |  |  |
 | S16 | Interaction log          | TODO |  |  |
@@ -49,23 +49,18 @@ per-piece steam and lumpia, so nothing here was invented — but §3.2 is the
 catalog table an examiner will read.
 
 ## Handoff
-S11 built on branch order-queue, two commits, not merged.
-- app/services/order_queries.php:
-  Reusable queries for order listing (orders_count, orders_page) with status,
-  delivery_date, and user_id filters, integer-bound LIMIT/OFFSET, client join;
-  and single order detail query (order_find_with_details) fetching client, verifier,
-  and line items with product names and subtotals.
-- public/admin/orders/index.php + app/views/admin/orders/index.php:
-  Admin queue view with status and delivery date filters, status badges, proof indicator,
-  and pagination. READ-ONLY: no state-modifying buttons.
-- public/admin/orders/detail.php + app/views/admin/orders/detail.php:
-  Admin order detail view with client info, delivery info, itemised lines breakdown,
-  derived packaging fee, status history, and payment proof preview (image/PDF via proof.php).
-- tests/test_order_queries.php: 14 checks pass, exit 0.
+S13 built on branch client-order-views, one commit, not merged.
+- Reuses app/services/order_queries.php with user_id scoping for all queries.
+- public/klien/orders/index.php + app/views/klien/orders/index.php:
+  Client order list with status filter, status badges (with re-upload notice for rejected orders),
+  formatted delivery date, item count, and total amount.
+- public/klien/orders/detail.php + app/views/klien/orders/detail.php:
+  Client order detail view with items breakdown, derived packaging box fees,
+  proof preview (via proof.php), and an interactive re-upload form displaying the rejection
+  reason when status is 'Ditolak' (posting to public/klien/reupload.php).
+- public/klien/index.php: added "Pesanan saya" card to dashboard.
+- tests/test_client_orders.php: 10 checks pass (guard on line 1, client data isolation, cross-client detail protection, rejection reason & items rendering).
 
-S12 implemented on branch status-transitions. All status changes pass through
-ORDER_TRANSITIONS; verification commits capacity and status atomically, rejection
-and cancellation are transactional, and rejected clients can re-upload proof.
-tests/test_status_transitions.php covers the whitelist, capacity restoration,
-atomic full-date rejection, and client re-upload path.
+Review, then start S14 (Claude Opus: back-office order entry).
+
 
