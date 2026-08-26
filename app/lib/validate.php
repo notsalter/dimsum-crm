@@ -37,3 +37,25 @@ function v_phone(string $value): bool
     // Indonesian numbers get typed with a +62 prefix and assorted separators.
     return preg_match('/^[0-9+\-. ()]{7,30}$/', $value) === 1;
 }
+
+function get_int(string $field, int $default = 0): int
+{
+    $value = $_GET[$field] ?? null;
+
+    return is_scalar($value) ? (int) $value : $default;
+}
+
+// Checked as text against the column's own precision. Casting to float to
+// validate would defeat the point of storing money as DECIMAL, since the value
+// then reaches the database having already been rounded.
+function v_decimal(string $value, int $intDigits, int $scale): bool
+{
+    return preg_match('/^\d{1,' . $intDigits . '}(\.\d{1,' . $scale . '})?$/', $value) === 1;
+}
+
+function v_int(string $value, int $min, int $max): bool
+{
+    return preg_match('/^\d+$/', $value) === 1
+        && (int) $value >= $min
+        && (int) $value <= $max;
+}
