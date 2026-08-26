@@ -16,7 +16,7 @@
 | S8  | Checkout UI              | AWAITING_REVIEW | checkout-ui | BYOB configurator, live JS preview, capacity date picker, review screen |
 | S9  | Order creation           | AWAITING_REVIEW | order-creation | both catalog blockers resolved here |
 | S10 | Payment proof upload     | AWAITING_REVIEW | payment-proof | MIME/size validation, randomized storage, ownership-checked proof serving |
-| S11 | Admin order queue        | TODO |  |  |
+| S11 | Admin order queue        | AWAITING_REVIEW | order-queue | read-only queue, status/date filters, paginated list, order detail with payment proof preview |
 | S12 | Status transitions       | TODO |  |  |
 | S13 | Client order views       | TODO |  |  |
 | S14 | Back-office order entry  | TODO |  |  |
@@ -49,35 +49,19 @@ per-piece steam and lumpia, so nothing here was invented — but §3.2 is the
 catalog table an examiner will read.
 
 ## Handoff
-S9 built on branch order-creation, four commits, not merged.
+S11 built on branch order-queue, two commits, not merged.
+- app/services/order_queries.php:
+  Reusable queries for order listing (orders_count, orders_page) with status,
+  delivery_date, and user_id filters, integer-bound LIMIT/OFFSET, client join;
+  and single order detail query (order_find_with_details) fetching client, verifier,
+  and line items with product names and subtotals.
+- public/admin/orders/index.php + app/views/admin/orders/index.php:
+  Admin queue view with status and delivery date filters, status badges, proof indicator,
+  and pagination. READ-ONLY: no state-modifying buttons.
+- public/admin/orders/detail.php + app/views/admin/orders/detail.php:
+  Admin order detail view with client info, delivery info, itemised lines breakdown,
+  derived packaging fee, status history, and payment proof preview (image/PDF via proof.php).
+- tests/test_order_queries.php: 14 checks pass, exit 0.
 
-app/services/orders.php — next_invoice_number() and create_order() only; the
-three S12 functions are not stubbed. tests/test_orders.php, 39 checks, exit 0.
-The S8 review screen now submits: the form wraps the modal so the confirm button
-inside it posts the configurator fields, and enctype is multipart ready for S10.
+Review, then start S12 (Claude Opus: order status transitions).
 
-Verified through the running form, not only the unit test: posting
-total_amount=1, total_pcs=1, promo_applied=1 and status=Selesai alongside a real
-cart stored 22000.00 / 5 / 0 / Menunggu Verifikasi. A promo cart stored the
-Lumpia line at 150000.00 and the packaging line at 0.00 against the Kotak Besar
-product. booked_pcs stayed 0 throughout (D1).
-
-Four things S10 and S12 need to know:
-- create_order() refuses to run inside a caller's transaction, because D2's one
-  retry has to be able to roll back and start again. S14 calls it plainly.
-- payment_proof is now the randomized stored filename produced by S10's upload
-  handler.
-- the invoice sequence is per ORDER date, not per delivery date. Neither PLAN.md
-  D2 nor PRD §7.3 says which; an invoice number records when it was issued.
-- the box fee is not stored anywhere. orders has no box_fee column (PRD §7.3), so
-  the invoice in S15 has to derive it as total_amount minus the sum of
-  order_items.subtotal. The promo packaging line is stored as a row; the
-  small-box fee is not.
-
-Quantity is still unbounded — S7 flagged that 2.5 million steam produces a total
-above orders.total_amount DECIMAL(12,2). create_order does not cap it, so that
-insert fails with a driver error rather than a message. Worth a cap before S19.
-
-S10 implemented on branch payment-proof. Upload validation uses finfo on file
-contents, stores randomized names outside the web root, and proof.php enforces
-order ownership or admin access before streaming.

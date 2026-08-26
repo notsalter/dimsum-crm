@@ -17,11 +17,19 @@ $statusBadges = [
 ];
 $statusClass = $statusBadges[$order['status']] ?? 'bg-slate-50 text-slate-700 border-slate-200';
 
-$itemsSum = 0.0;
+$itemsSumCents = 0;
 foreach ($order['items'] as $item) {
-    $itemsSum += (float) $item['subtotal'];
+    $parts = explode('.', (string) $item['subtotal'], 2);
+    $whole = $parts[0];
+    $fraction = $parts[1] ?? '00';
+    $itemsSumCents += ((int) $whole * 100) + (int) str_pad(substr($fraction, 0, 2), 2, '0');
 }
-$derivedBoxFee = max(0.0, (float) $order['total_amount'] - $itemsSum);
+$totalParts = explode('.', (string) $order['total_amount'], 2);
+$totalWhole = $totalParts[0];
+$totalFraction = $totalParts[1] ?? '00';
+$totalCents = ((int) $totalWhole * 100) + (int) str_pad(substr($totalFraction, 0, 2), 2, '0');
+$derivedBoxFee = max(0, $totalCents - $itemsSumCents) / 100;
+$itemsSum = $itemsSumCents / 100;
 
 $proofExt = !empty($order['payment_proof']) ? strtolower(pathinfo($order['payment_proof'], PATHINFO_EXTENSION)) : '';
 $isPdf    = ($proofExt === 'pdf');

@@ -129,3 +129,4 @@ function order_find_with_details(PDO $db, int $orderId, ?int $userId = null): ?a
 
     return $order;
 }
+

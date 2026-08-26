@@ -155,3 +155,4 @@ if ($failures !== []) {
 
 echo 'all order queue checks passed', PHP_EOL;
 exit(0);
+
