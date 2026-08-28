@@ -33,7 +33,7 @@ function orders_count(PDO $db, array $filters = []): int
     return (int) $stmt->fetchColumn();
 }
 
-function orders_page(PDO $db, array $filters, int $limit, int $offset): array
+function orders_page(PDO $db, array $filters, int $limit, int $offset, string $sortBy = 'id', string $sortDir = 'desc'): array
 {
     $where = [];
     $params = [];
@@ -55,6 +55,21 @@ function orders_page(PDO $db, array $filters, int $limit, int $offset): array
 
     $whereClause = $where !== [] ? ' WHERE ' . implode(' AND ', $where) : '';
 
+    $sortMap = [
+        'id'            => 'o.id',
+        'invoice'       => 'o.invoice_number',
+        'order_date'    => 'o.order_date',
+        'delivery_date' => 'o.delivery_date',
+        'total_pcs'     => 'o.total_pcs',
+        'total_amount'  => 'o.total_amount',
+        'status'        => 'o.status',
+        'client_name'   => 'u.name',
+        'business_name' => 'u.business_name',
+    ];
+
+    $orderCol = $sortMap[$sortBy] ?? 'o.id';
+    $orderDir = strtolower($sortDir) === 'asc' ? 'ASC' : 'DESC';
+
     $sql = "SELECT o.id, o.invoice_number, o.user_id, o.order_date, o.delivery_date,
                    o.delivery_method, o.total_pcs, o.total_amount, o.promo_applied,
                    o.payment_proof, o.verified_by, o.verified_at, o.rejection_reason,
@@ -66,7 +81,7 @@ function orders_page(PDO $db, array $filters, int $limit, int $offset): array
             JOIN users u ON u.id = o.user_id
             LEFT JOIN crm_rfm_metrics rfm ON rfm.user_id = o.user_id
             {$whereClause}
-            ORDER BY o.id DESC
+            ORDER BY {$orderCol} {$orderDir}, o.id DESC
             LIMIT :limit OFFSET :offset";
 
     $stmt = $db->prepare($sql);

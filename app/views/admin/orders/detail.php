@@ -196,8 +196,100 @@ $isPdf    = ($proofExt === 'pdf');
             </div>
         </div>
 
-        <!-- Right 5 cols: Payment Proof Preview -->
+        <!-- Right 5 cols: Actions & Payment Proof Preview -->
         <div class="space-y-6 lg:col-span-5">
+            <!-- Action Card: Status Transitions (PRD §5.3 & §8.4) -->
+            <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+                <h2 class="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-2">
+                    Tindakan Status Pesanan
+                </h2>
+
+                <div class="mt-3">
+                    <?php if ($order['status'] === 'Menunggu Verifikasi'): ?>
+                        <div class="space-y-3">
+                            <form method="post" action="/admin/orders/detail.php?id=<?= e($order['id']) ?>"
+                                  onsubmit="return confirm('Verifikasi pembayaran pesanan ini? Kuota kapasitas produksi <?= e($order['total_pcs']) ?> pcs akan dikomit untuk tanggal <?= e($order['delivery_date']) ?>.');">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="verify">
+                                <button type="submit" class="w-full rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    ✓ Verifikasi Pembayaran
+                                </button>
+                            </form>
+
+                            <div class="border-t border-slate-100 pt-3">
+                                <details class="group">
+                                    <summary class="flex cursor-pointer items-center justify-between text-xs font-semibold text-rose-700 hover:text-rose-800">
+                                        <span>✕ Tolak Pembayaran / Pesanan...</span>
+                                        <span class="transition group-open:rotate-180">▼</span>
+                                    </summary>
+                                    <form method="post" action="/admin/orders/detail.php?id=<?= e($order['id']) ?>" class="mt-2 space-y-2">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="reject">
+                                        <div>
+                                            <label for="rejection_reason" class="block text-[11px] font-medium text-slate-600">Alasan Penolakan (Wajib)</label>
+                                            <textarea id="rejection_reason" name="rejection_reason" rows="3" required
+                                                      placeholder="Contoh: Bukti transfer buram, nominal tidak cocok, atau rekening penerima salah..."
+                                                      class="mt-1 w-full rounded border border-rose-300 p-2 text-xs text-slate-800 focus:border-rose-500 focus:outline-none"></textarea>
+                                        </div>
+                                        <button type="submit" class="w-full rounded bg-rose-600 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">
+                                            Konfirmasi Penolakan
+                                        </button>
+                                    </form>
+                                </details>
+                            </div>
+                        </div>
+
+                    <?php elseif ($order['status'] === 'Diproses'): ?>
+                        <div class="space-y-3">
+                            <div class="rounded-md border border-sky-200 bg-sky-50 p-2.5 text-xs text-sky-800">
+                                ℹ️ Pesanan sedang dalam tahap produksi dapur.
+                            </div>
+
+                            <form method="post" action="/admin/orders/detail.php?id=<?= e($order['id']) ?>"
+                                  onsubmit="return confirm('Tandai pesanan ini Selesai (sudah dikirim/diterima klien)?');">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="complete">
+                                <button type="submit" class="w-full rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
+                                    ✓ Tandai Pesanan Selesai
+                                </button>
+                            </form>
+
+                            <form method="post" action="/admin/orders/detail.php?id=<?= e($order['id']) ?>"
+                                  onsubmit="return confirm('Batalkan pesanan ini? Kuota kapasitas produksi <?= e($order['total_pcs']) ?> pcs akan dikembalikan.');">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="cancel">
+                                <button type="submit" class="w-full rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                                    ✕ Batalkan Pesanan
+                                </button>
+                            </form>
+                        </div>
+
+                    <?php elseif ($order['status'] === 'Ditolak'): ?>
+                        <div class="rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+                            <div class="font-bold">Status: Pembayaran Ditolak</div>
+                            <p class="mt-1 text-slate-700">
+                                <strong>Alasan:</strong> <?= e($order['rejection_reason'] ?? 'Bukti tidak valid.') ?>
+                            </p>
+                            <p class="mt-2 text-[11px] text-slate-500">
+                                Menunggu klien mengunggah ulang bukti pembayaran baru melalui portal klien.
+                            </p>
+                        </div>
+
+                    <?php elseif ($order['status'] === 'Selesai'): ?>
+                        <div class="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+                            <div class="font-bold">✓ Pesanan Selesai</div>
+                            <p class="mt-0.5 text-slate-600">Pesanan telah selesai diproduksi dan dikirim ke klien.</p>
+                        </div>
+
+                    <?php elseif ($order['status'] === 'Dibatalkan'): ?>
+                        <div class="rounded-md border border-slate-200 bg-slate-100 p-3 text-xs text-slate-700">
+                            <div class="font-bold">Pesanan Dibatalkan</div>
+                            <p class="mt-0.5 text-slate-500">Kapasitas produksi telah dilepas kembali ke kuota harian.</p>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+
             <div class="rounded-lg border border-slate-200 bg-white p-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <h2 class="text-sm font-semibold text-slate-900">Bukti Pembayaran</h2>

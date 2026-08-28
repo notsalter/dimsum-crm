@@ -9,9 +9,14 @@ require_once __DIR__ . '/../../lib/helpers.php';
 
         <div class="flex items-center gap-4 text-sm">
             <?php if (auth_check()): ?>
-                <a href="<?= auth_is_admin() ? '/admin/' : '/klien/' ?>" class="text-slate-600 hover:text-slate-900">
-                    Dashboard
-                </a>
+                <?php if (auth_is_admin()): ?>
+                    <a href="/admin/" class="text-slate-600 hover:text-slate-900">Dashboard</a>
+                    <a href="/admin/orders/" class="text-slate-600 hover:text-slate-900">Pesanan</a>
+                    <a href="/admin/clients/" class="text-slate-600 hover:text-slate-900">Klien</a>
+                <?php else: ?>
+                    <a href="/klien/" class="text-slate-600 hover:text-slate-900">Dashboard</a>
+                    <a href="/klien/orders/" class="text-slate-600 hover:text-slate-900">Pesanan</a>
+                <?php endif; ?>
                 <span class="text-slate-400">|</span>
                 <span class="text-slate-500"><?= e(auth_user()['name']) ?></span>
                 <form method="post" action="/logout.php">

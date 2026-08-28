@@ -14,6 +14,24 @@ $tierBadges = [
     'Silver' => 'bg-slate-100 text-slate-700 border-slate-300',
     'Bronze' => 'bg-orange-50 text-orange-800 border-orange-200',
 ];
+
+$buildSortUrl = function (string $column) use ($filters, $sortBy, $sortDir): string {
+    $newDir = ($sortBy === $column && $sortDir === 'asc') ? 'desc' : 'asc';
+    $params = array_filter([
+        'status'        => $filters['status'] ?? '',
+        'delivery_date' => $filters['delivery_date'] ?? '',
+        'sort'          => $column,
+        'dir'           => $newDir,
+    ]);
+    return '/admin/orders/?' . http_build_query($params);
+};
+
+$sortIndicator = function (string $column) use ($sortBy, $sortDir): string {
+    if ($sortBy !== $column) {
+        return '<span class="text-slate-300 ml-1">⇅</span>';
+    }
+    return $sortDir === 'asc' ? '<span class="text-slate-900 ml-1 font-bold">▲</span>' : '<span class="text-slate-900 ml-1 font-bold">▼</span>';
+};
 ?>
 <div class="flex items-center justify-between">
     <div>
@@ -22,7 +40,7 @@ $tierBadges = [
     </div>
 </div>
 
-<!-- Filters Bar -->
+<!-- Filters & Sorting Bar -->
 <div class="mt-6 rounded-lg border border-slate-200 bg-white p-4">
     <form method="get" action="/admin/orders/" class="flex flex-wrap items-end gap-3 text-sm">
         <div>
@@ -44,11 +62,29 @@ $tierBadges = [
                    class="mt-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-500 focus:outline-none">
         </div>
 
+        <div>
+            <label for="sort_select" class="block text-xs font-medium text-slate-600">Urutkan</label>
+            <select id="sort_select" name="sort_select"
+                    onchange="const p = this.value.split(':'); document.getElementById('input_sort').value = p[0]; document.getElementById('input_dir').value = p[1]; this.form.submit();"
+                    class="mt-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-500 focus:outline-none">
+                <option value="id:desc" <?= ($sortBy === 'id' && $sortDir === 'desc') ? 'selected' : '' ?>>Pesanan Terbaru (Default)</option>
+                <option value="id:asc" <?= ($sortBy === 'id' && $sortDir === 'asc') ? 'selected' : '' ?>>Pesanan Terlama</option>
+                <option value="delivery_date:asc" <?= ($sortBy === 'delivery_date' && $sortDir === 'asc') ? 'selected' : '' ?>>Tgl Kirim Terdekat</option>
+                <option value="delivery_date:desc" <?= ($sortBy === 'delivery_date' && $sortDir === 'desc') ? 'selected' : '' ?>>Tgl Kirim Terjauh</option>
+                <option value="total_amount:desc" <?= ($sortBy === 'total_amount' && $sortDir === 'desc') ? 'selected' : '' ?>>Total Tagihan Tertinggi</option>
+                <option value="total_amount:asc" <?= ($sortBy === 'total_amount' && $sortDir === 'asc') ? 'selected' : '' ?>>Total Tagihan Terendah</option>
+                <option value="total_pcs:desc" <?= ($sortBy === 'total_pcs' && $sortDir === 'desc') ? 'selected' : '' ?>>Total Pcs Terbanyak</option>
+                <option value="status:asc" <?= ($sortBy === 'status' && $sortDir === 'asc') ? 'selected' : '' ?>>Status Pesanan</option>
+            </select>
+            <input type="hidden" id="input_sort" name="sort" value="<?= e($sortBy) ?>">
+            <input type="hidden" id="input_dir" name="dir" value="<?= e($sortDir) ?>">
+        </div>
+
         <div class="flex gap-2">
             <button type="submit" class="rounded-md bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-800">
                 Filter
             </button>
-            <?php if (!empty($filters['status']) || !empty($filters['delivery_date'])): ?>
+            <?php if (!empty($filters['status']) || !empty($filters['delivery_date']) || $sortBy !== 'id' || $sortDir !== 'desc'): ?>
                 <a href="/admin/orders/" class="rounded-md border border-slate-300 px-3 py-1.5 text-slate-600 hover:bg-slate-50">
                     Reset
                 </a>
@@ -62,13 +98,37 @@ $tierBadges = [
     <table class="w-full text-sm">
         <thead class="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
             <tr>
-                <th class="px-4 py-3 font-medium">Invoice</th>
-                <th class="px-4 py-3 font-medium">Klien</th>
-                <th class="px-4 py-3 font-medium">Tgl Kirim & Metode</th>
-                <th class="px-4 py-3 text-right font-medium">Total Pcs</th>
-                <th class="px-4 py-3 text-right font-medium">Total Tagihan</th>
+                <th class="px-4 py-3 font-medium">
+                    <a href="<?= e($buildSortUrl('id')) ?>" class="inline-flex items-center hover:text-slate-900" title="Klik untuk mengurutkan berdasarkan waktu pembuatan">
+                        <span>Invoice</span><?= $sortIndicator('id') ?>
+                    </a>
+                </th>
+                <th class="px-4 py-3 font-medium">
+                    <a href="<?= e($buildSortUrl('business_name')) ?>" class="inline-flex items-center hover:text-slate-900" title="Klik untuk mengurutkan berdasarkan nama perusahaan">
+                        <span>Klien</span><?= $sortIndicator('business_name') ?>
+                    </a>
+                </th>
+                <th class="px-4 py-3 font-medium">
+                    <a href="<?= e($buildSortUrl('delivery_date')) ?>" class="inline-flex items-center hover:text-slate-900" title="Klik untuk mengurutkan berdasarkan tanggal pengiriman">
+                        <span>Tgl Kirim & Metode</span><?= $sortIndicator('delivery_date') ?>
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-right font-medium">
+                    <a href="<?= e($buildSortUrl('total_pcs')) ?>" class="inline-flex items-center justify-end w-full hover:text-slate-900" title="Klik untuk mengurutkan berdasarkan total pcs">
+                        <span>Total Pcs</span><?= $sortIndicator('total_pcs') ?>
+                    </a>
+                </th>
+                <th class="px-4 py-3 text-right font-medium">
+                    <a href="<?= e($buildSortUrl('total_amount')) ?>" class="inline-flex items-center justify-end w-full hover:text-slate-900" title="Klik untuk mengurutkan berdasarkan nominal tagihan">
+                        <span>Total Tagihan</span><?= $sortIndicator('total_amount') ?>
+                    </a>
+                </th>
                 <th class="px-4 py-3 font-medium">Bukti Bayar</th>
-                <th class="px-4 py-3 font-medium">Status</th>
+                <th class="px-4 py-3 font-medium">
+                    <a href="<?= e($buildSortUrl('status')) ?>" class="inline-flex items-center hover:text-slate-900" title="Klik untuk mengurutkan berdasarkan status">
+                        <span>Status</span><?= $sortIndicator('status') ?>
+                    </a>
+                </th>
                 <th class="px-4 py-3 text-right font-medium">Aksi</th>
             </tr>
         </thead>
@@ -163,6 +223,8 @@ $tierBadges = [
         $queryParams = array_filter([
             'status'        => $filters['status'] ?? '',
             'delivery_date' => $filters['delivery_date'] ?? '',
+            'sort'          => $sortBy !== 'id' ? $sortBy : '',
+            'dir'           => $sortDir !== 'desc' ? $sortDir : '',
         ]);
         ?>
         <div class="flex gap-2">
@@ -179,4 +241,3 @@ $tierBadges = [
         </div>
     <?php endif; ?>
 </div>
-
