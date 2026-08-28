@@ -85,8 +85,17 @@ $tierClass = $tierBadges[$client['tier_label']] ?? $tierBadges['Bronze'];
                 <dd class="font-medium text-slate-900"><?= e($client['email']) ?></dd>
             </div>
             <div>
-                <dt class="text-xs text-slate-500">Telepon</dt>
-                <dd class="font-medium text-slate-900"><?= e($client['phone'] ?? '-') ?></dd>
+                <dt class="text-xs text-slate-500">Telepon / WhatsApp</dt>
+                <dd class="mt-0.5 flex items-center gap-2 font-medium text-slate-900">
+                    <span><?= e($client['phone'] ?? '-') ?></span>
+                    <?php if (!empty($client['phone'])): ?>
+                        <a href="<?= e(wa_link($client['phone'])) ?>" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1 rounded bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-200"
+                           title="Buka chat WhatsApp">
+                            <span>💬 Chat WA</span>
+                        </a>
+                    <?php endif; ?>
+                </dd>
             </div>
             <div>
                 <dt class="text-xs text-slate-500">Alamat Pengiriman / Kantor</dt>
@@ -136,7 +145,7 @@ $tierClass = $tierBadges[$client['tier_label']] ?? $tierBadges['Bronze'];
         <h2 class="text-base font-semibold text-slate-900">Catat Interaksi</h2>
         <p class="mt-0.5 text-xs text-slate-500">Catat follow-up, keluhan, atau penawaran khusus.</p>
 
-        <form method="post" action="/admin/clients/detail.php?id=<?= e($client['id']) ?>" class="mt-4 space-y-3">
+        <form method="post" action="/admin/clients/detail.php?id=<?= e($client['id']) ?>" class="mt-4 space-y-3" id="interactionForm">
             <?= csrf_field() ?>
             <div>
                 <label for="interaction_type" class="block text-xs font-medium text-slate-700">Jenis Interaksi</label>
@@ -146,6 +155,36 @@ $tierClass = $tierBadges[$client['tier_label']] ?? $tierBadges['Bronze'];
                     <?php endforeach; ?>
                 </select>
             </div>
+
+            <!-- WhatsApp Quick Action & Template Box -->
+            <?php if (!empty($client['phone'])): ?>
+                <div class="rounded-md border border-emerald-200 bg-emerald-50/70 p-3 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-emerald-900 flex items-center gap-1.5">
+                            <span>📱</span> Hubungi via WhatsApp
+                        </span>
+                        <a id="waDirectBtn" href="#" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition"
+                           title="Buka WhatsApp dengan pesan template ini">
+                            <span>Buka WA</span> &rarr;
+                        </a>
+                    </div>
+                    <div class="mt-2 text-slate-700 bg-white p-2.5 rounded border border-emerald-100 leading-relaxed text-xs" id="waTemplatePreview">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+                        <span>Penerima: <strong class="text-slate-800"><?= e($client['phone']) ?></strong></span>
+                        <button type="button" id="useTemplateBtn" class="text-emerald-700 font-semibold underline hover:text-emerald-900">
+                            Salin Template ke Catatan &darr;
+                        </button>
+                    </div>
+                </div>
+            <?php else: ?>
+                <div class="rounded-md border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-500">
+                    ℹ️ Nomor telepon belum dicantumkan di akun klien ini.
+                </div>
+            <?php endif; ?>
+
             <div>
                 <label for="notes" class="block text-xs font-medium text-slate-700">Catatan Kontak</label>
                 <textarea id="notes" name="notes" rows="4" required placeholder="Hasil komunikasi, keluhan, atau respons penawaran..." class="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-500 focus:outline-none"></textarea>
@@ -273,4 +312,57 @@ $tierClass = $tierBadges[$client['tier_label']] ?? $tierBadges['Bronze'];
         </table>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const waTemplates = <?= json_encode(wa_templates($client['name'], $client['business_name']), JSON_UNESCAPED_UNICODE) ?>;
+    const clientPhone = <?= json_encode(format_wa_number($client['phone'])) ?>;
+    const typeSelect = document.getElementById('interaction_type');
+    const waPreview = document.getElementById('waTemplatePreview');
+    const waDirectBtn = document.getElementById('waDirectBtn');
+    const useTemplateBtn = document.getElementById('useTemplateBtn');
+    const notesArea = document.getElementById('notes');
+
+    function updateTemplate() {
+        const selectedType = typeSelect ? typeSelect.value : 'follow_up';
+        const template = waTemplates[selectedType] || waTemplates['follow_up'] || '';
+        
+        if (waPreview) {
+            waPreview.textContent = template;
+        }
+        if (waDirectBtn) {
+            if (clientPhone) {
+                waDirectBtn.href = 'https://wa.me/' + clientPhone + '?text=' + encodeURIComponent(template);
+                waDirectBtn.classList.remove('opacity-50', 'pointer-events-none');
+            } else {
+                waDirectBtn.href = '#';
+                waDirectBtn.classList.add('opacity-50', 'pointer-events-none');
+            }
+        }
+    }
+
+    if (typeSelect) {
+        typeSelect.addEventListener('change', updateTemplate);
+        updateTemplate();
+    }
+
+    if (useTemplateBtn && notesArea) {
+        useTemplateBtn.addEventListener('click', function () {
+            const selectedType = typeSelect ? typeSelect.value : 'follow_up';
+            notesArea.value = waTemplates[selectedType] || '';
+            notesArea.focus();
+        });
+    }
+
+    if (waDirectBtn && notesArea) {
+        waDirectBtn.addEventListener('click', function () {
+            if (notesArea.value.trim() === '') {
+                const selectedType = typeSelect ? typeSelect.value : 'follow_up';
+                notesArea.value = '[WhatsApp Dikirim]\n' + (waTemplates[selectedType] || '');
+            }
+        });
+    }
+});
+</script>
+
 

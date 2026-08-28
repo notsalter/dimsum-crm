@@ -170,7 +170,16 @@ if (!empty($lastCalculatedAt)) {
                                 <span class="text-amber-600">Belum ada kontak</span>
                             <?php endif; ?>
                         </td>
-                        <td class="px-4 py-3 text-right">
+                        <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                            <?php if (!empty($client['phone'])): ?>
+                                <?php $followUpMsg = wa_templates($client['name'], $client['business_name'])['follow_up']; ?>
+                                <a href="<?= e(wa_link($client['phone'], $followUpMsg)) ?>"
+                                   target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+                                   title="Buka WhatsApp dengan pesan follow-up">
+                                    <span>💬 Chat WA</span>
+                                </a>
+                            <?php endif; ?>
                             <a href="/admin/clients/detail.php?id=<?= e($client['id']) ?>"
                                class="inline-block rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900">
                                 Profil 360 &rarr;

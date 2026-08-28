@@ -76,7 +76,7 @@ function interactions_page(PDO $db, array $filters, int $limit, int $offset): ar
 
 function interaction_clients(PDO $db): array
 {
-    $stmt = $db->prepare("SELECT id, name, business_name FROM users WHERE role = 'client' ORDER BY business_name, name");
+    $stmt = $db->prepare("SELECT id, name, business_name, phone FROM users WHERE role = 'client' ORDER BY business_name, name");
     $stmt->execute();
     return $stmt->fetchAll();
 }
