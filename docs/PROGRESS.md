@@ -25,7 +25,7 @@
 | S17 | RFM engine               | DONE | rfm-engine | pure scoring + DB recalculation, 61 checks pass, upsert idempotent |
 | S18 | Analytics + client 360   | DONE | analytics-dashboard | admin dashboard with RFM tiers, recalculation trigger, at-risk list, unified client 360 view, queue tier badges |
 | S19 | Black box testing        | DONE | blackbox-tests | docs/BLACKBOX_TESTS.md 58 scenarios across all 12 modules tested and documented, 100% pass |
-| S20 | Demo seed                | TODO |  |  |
+| S20 | Demo seed                | DONE | demo-seed | 6-month historical demo dataset with Gold, Silver, Bronze, At-Risk clients, capacity ceiling demo, live verification & re-upload orders |
 
 ## Decisions
 D1, D2 — see docs/PLAN.md §4.
@@ -49,14 +49,16 @@ per-piece steam and lumpia, so nothing here was invented — but §3.2 is the
 catalog table an examiner will read.
 
 ## Handoff
-S19 implemented on branch blackbox-tests.
-- docs/BLACKBOX_TESTS.md produced in Indonesian covering 58 scenarios across 12 functional modules:
-  registration, login & role guards, BYOB pricing (8 cases verbatim), capacity management & override,
-  order creation & server validation, payment proof upload & serving, verification & rejection,
-  status transition whitelist, native invoice & print styles, interaction logging, RFM recalculation,
-  and admin dashboard + Client 360 view.
-- All 58 test scenarios executed against the running system and confirmed passing (0 failures).
+S20 implemented on branch demo-seed.
+- db/demo_seed.sql:
+  Seeds full 6-month realistic operational history across 5 corporate clients:
+  - Champion (Gold Tier, Skor 555): PT Bank Megah Tbk (8 completed orders, spend Rp1.920.000, Recency 5 days)
+  - Loyal Customers (Silver Tier, Skor 334): PT Nusantara Solusi Digital (4 completed orders, spend Rp699.000, Recency 35 days)
+  - At-Risk Account (Silver Tier, Skor 144, is_at_risk = 1): CV Kreasi Mandiri (5 completed orders, spend Rp925.000, Recency 75 days)
+  - New / About to Sleep (Bronze Tier, Skor 512): PT Inovasi Media Kreatif (1 completed order, spend Rp185.000, Recency 12 days)
+  - Live Demo Orders: PT Berkah Jaya Abadi with 1 order at 'Menunggu Verifikasi' (with payment proof) and 1 order at 'Ditolak' (with rejection reason)
+  - Capacity Ceilings: Day +1 booked at 285/300 pcs and Day +2 at 300/300 pcs to demonstrate capacity block and advisory suggestion.
+- tests/test_demo_seed.php: Executes demo seed, runs rfm_recalculate(), and prints formatted segments table (all checks pass, exit 0).
 
-Review, then start S20 (demo data seed).
 
 
