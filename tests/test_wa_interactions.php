@@ -113,12 +113,16 @@ if (!empty($m[1])) {
     curl_setopt($ch, CURLOPT_URL, 'http://dimsum-crm.test/admin/clients/detail.php?id=4');
     $c360 = curl_exec($ch);
     check('client 360 includes direct chat WA link', str_contains($c360, 'wa.me/6281255556666'));
-    check('client 360 includes waTemplates script', str_contains($c360, 'waTemplates') && str_contains($c360, 'waDirectBtn'));
+    check('client 360 includes editable waMessageText textarea', str_contains($c360, 'id="waMessageText"'));
+    check('client 360 includes resetTemplateBtn', str_contains($c360, 'id="resetTemplateBtn"'));
+    check('client 360 includes syncWaLink script logic', str_contains($c360, 'syncWaLink') && str_contains($c360, 'waDirectBtn'));
 
     // Interaction form check
     curl_setopt($ch, CURLOPT_URL, 'http://dimsum-crm.test/admin/interactions/create.php');
     $iform = curl_exec($ch);
     check('interactions form includes waBox and JS logic', str_contains($iform, 'waBox') && str_contains($iform, 'getTemplates'));
+    check('interactions form includes editable waMessageText textarea', str_contains($iform, 'id="waMessageText"'));
+    check('interactions form includes resetTemplateBtn', str_contains($iform, 'id="resetTemplateBtn"'));
 } else {
     check('admin login token extracted', false);
 }
