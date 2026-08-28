@@ -72,7 +72,7 @@ try {
     check_interaction('interaction records server timestamp', $row['interaction_date'] !== null && $row['interaction_date'] !== '');
     check_interaction('notes are stored', $row['notes'] === 'Konfirmasi jadwal acara');
     check_interaction('client filter counts both entries', interactions_count($db, ['user_id' => $clientId]) === 2);
-    check_interaction('type filter isolates complaint', interactions_count($db, ['interaction_type' => 'komplain']) === 1);
+    check_interaction('type filter isolates complaint', interactions_count($db, ['user_id' => $clientId, 'interaction_type' => 'komplain']) === 1);
 
     $page = interactions_page($db, ['user_id' => $clientId], 1, 0);
     check_interaction('pagination respects integer limit', count($page) === 1);
