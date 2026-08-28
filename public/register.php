@@ -60,30 +60,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $db = db();
 
-    // The UNIQUE index on users.email is what actually guarantees this. The
-    // lookup exists so the client reads a sentence instead of a fatal error.
-    if ($errors === [] && auth_find_by_email($db, $input['email']) !== null) {
-        $errors[] = 'Email tersebut sudah terdaftar.';
-    }
+    // The UNIQUE index on users.email is what actually guarantees this.
+    // If the account was pre-registered by admin for an offline order, allow the client to claim it.
+    $existing = auth_find_by_email($db, $input['email']);
+    $isClaiming = false;
 
-    if ($errors === []) {
-        try {
-            auth_register_client($db, $input, $password);
-        } catch (PDOException $ex) {
-            // 23000 is an integrity constraint violation: another registration
-            // claimed this email between the lookup above and the insert.
-            if ($ex->getCode() !== '23000') {
-                throw $ex;
-            }
-
+    if ($existing !== null) {
+        if (str_starts_with($existing['password'], '!UNCLAIMED:')) {
+            $isClaiming = true;
+        } else {
             $errors[] = 'Email tersebut sudah terdaftar.';
         }
     }
 
     if ($errors === []) {
-        auth_login(auth_find_by_email($db, $input['email']));
-        flash('Pendaftaran berhasil. Selamat datang, ' . $input['name'] . '.');
-        redirect('/klien/');
+        if ($isClaiming) {
+            $hashed = password_hash($password, PASSWORD_DEFAULT);
+            $stmt = $db->prepare('
+                UPDATE users
+                SET name = :name,
+                    business_name = :business_name,
+                    phone = COALESCE(NULLIF(:phone, ""), phone),
+                    company_address = COALESCE(NULLIF(:company_address, ""), company_address),
+                    password = :password
+                WHERE id = :id
+            ');
+            $stmt->execute([
+                'name'            => $input['name'],
+                'business_name'   => $input['business_name'],
+                'phone'           => $input['phone'],
+                'company_address' => $input['company_address'],
+                'password'        => $hashed,
+                'id'              => $existing['id'],
+            ]);
+
+            auth_login(auth_find_by_email($db, $input['email']));
+            flash('Akun berhasil diklaim dan diaktifkan! Riwayat pesanan offline Anda telah tersedia di dashboard.');
+            redirect('/klien/');
+        } else {
+            try {
+                auth_register_client($db, $input, $password);
+            } catch (PDOException $ex) {
+                // 23000 is an integrity constraint violation: another registration
+                // claimed this email between the lookup above and the insert.
+                if ($ex->getCode() !== '23000') {
+                    throw $ex;
+                }
+
+                $errors[] = 'Email tersebut sudah terdaftar.';
+            }
+
+            if ($errors === []) {
+                auth_login(auth_find_by_email($db, $input['email']));
+                flash('Pendaftaran berhasil. Selamat datang, ' . $input['name'] . '.');
+                redirect('/klien/');
+            }
+        }
     }
 
     // $input carries no password field, so nothing secret is stashed.
