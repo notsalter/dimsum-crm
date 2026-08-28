@@ -1,5 +1,6 @@
 <?php require_once __DIR__ . '/../../../app/middleware/guard_admin.php';
 
+require_once __DIR__ . '/../../../app/lib/auth.php';
 require_once __DIR__ . '/../../../app/lib/csrf.php';
 require_once __DIR__ . '/../../../app/lib/flash.php';
 require_once __DIR__ . '/../../../app/lib/helpers.php';
@@ -14,7 +15,9 @@ $db = db();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
-    $clientId = (int) post_string('client_id');
+    $clientMode = post_string('client_mode');
+    $clientId   = 0;
+
     $lines = [];
     foreach ((array) ($_POST['quantities'] ?? []) as $productId => $quantity) {
         if (is_scalar($quantity) && (string) $quantity !== '' && (float) $quantity > 0) {
@@ -23,10 +26,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        $clientStmt = $db->prepare("SELECT id FROM users WHERE id = :id AND role = 'client' LIMIT 1");
-        $clientStmt->execute(['id' => $clientId]);
-        if ($clientStmt->fetchColumn() === false) {
-            throw new InvalidArgumentException('Klien wajib dipilih.');
+        if ($clientMode === 'new') {
+            $newBusiness = post_string('new_client_business');
+            $newName     = post_string('new_client_name');
+            $newEmail    = post_string('new_client_email');
+            $newPhone    = post_string('new_client_phone');
+            $newAddress  = post_string('new_client_address');
+
+            if ($newBusiness === '') {
+                throw new InvalidArgumentException('Nama perusahaan/bisnis klien baru wajib diisi.');
+            }
+            if ($newName === '') {
+                throw new InvalidArgumentException('Nama PIC klien baru wajib diisi.');
+            }
+            if ($newEmail === '') {
+                throw new InvalidArgumentException('Email klien baru wajib diisi.');
+            }
+            if (!v_email($newEmail)) {
+                throw new InvalidArgumentException('Format email klien baru tidak valid.');
+            }
+            if ($newPhone !== '' && !v_phone($newPhone)) {
+                throw new InvalidArgumentException('Format nomor telepon klien baru tidak valid.');
+            }
+
+            // Check if user with this email already exists
+            $existing = auth_find_by_email($db, $newEmail);
+            if ($existing !== null) {
+                $clientId = (int) $existing['id'];
+            } else {
+                // Pre-register an unclaimed client account (password marked !UNCLAIMED:)
+                $unclaimedToken = bin2hex(random_bytes(16));
+                $stmt = $db->prepare("
+                    INSERT INTO users (name, business_name, email, phone, company_address, role, password)
+                    VALUES (:name, :business_name, :email, :phone, :company_address, 'client', :password)
+                ");
+                $stmt->execute([
+                    'name'            => $newName,
+                    'business_name'   => $newBusiness,
+                    'email'           => $newEmail,
+                    'phone'           => $newPhone !== '' ? $newPhone : null,
+                    'company_address' => $newAddress !== '' ? $newAddress : null,
+                    'password'        => '!UNCLAIMED:' . $unclaimedToken,
+                ]);
+                $clientId = (int) $db->lastInsertId();
+            }
+        } else {
+            $clientId = (int) post_string('client_id');
+            $clientStmt = $db->prepare("SELECT id FROM users WHERE id = :id AND role = 'client' LIMIT 1");
+            $clientStmt->execute(['id' => $clientId]);
+            if ($clientStmt->fetchColumn() === false) {
+                throw new InvalidArgumentException('Klien wajib dipilih.');
+            }
         }
 
         $deliveryDate = order_valid_date(post_string('delivery_date'));

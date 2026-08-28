@@ -94,6 +94,7 @@ function client_360_find(PDO $db, int $clientId): ?array
     // PRD §8.6 — Unified 360 view for client
     $stmt = $db->prepare("
         SELECT u.id, u.name, u.business_name, u.email, u.phone, u.company_address, u.created_at AS registered_at,
+               (u.password LIKE '!UNCLAIMED:%') AS is_unclaimed,
                m.recency_days, m.frequency_count, m.monetary_value,
                m.rfm_score, m.segment_label, m.tier_label, m.is_at_risk, m.calculated_at
         FROM users u
@@ -166,6 +167,7 @@ function clients_list(PDO $db, array $filters = []): array
 
     $sql = "
         SELECT u.id, u.name, u.business_name, u.email, u.phone, u.company_address, u.created_at,
+               (u.password LIKE '!UNCLAIMED:%') AS is_unclaimed,
                COALESCE(m.tier_label, 'Bronze') AS tier_label,
                COALESCE(m.segment_label, 'New / About to Sleep') AS segment_label,
                COALESCE(m.is_at_risk, 0) AS is_at_risk,

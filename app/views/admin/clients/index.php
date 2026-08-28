@@ -90,8 +90,13 @@ $tierBadges = [
                 ?>
                 <tr class="hover:bg-slate-50 transition">
                     <td class="px-4 py-3">
-                        <div class="font-semibold text-slate-900">
-                            <?= e($c['business_name']) ?>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-semibold text-slate-900"><?= e($c['business_name']) ?></span>
+                            <?php if (!empty($c['is_unclaimed'])): ?>
+                                <span class="inline-block rounded border border-amber-300 bg-amber-50 px-1.5 py-0.2 text-[10px] font-semibold text-amber-700" title="Akun dibuat admin via order manual/telepon, belum diklaim klien">
+                                    Belum Diklaim
+                                </span>
+                            <?php endif; ?>
                         </div>
                         <div class="text-xs text-slate-500">
                             PIC: <span class="font-medium text-slate-700"><?= e($c['name']) ?></span>

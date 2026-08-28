@@ -27,16 +27,72 @@ $isAdminEntry = $isAdminEntry ?? false;
     <form id="order-form" method="post" action="<?= e($checkoutAction) ?>" enctype="multipart/form-data">
         <?= csrf_field() ?>
         <?php if ($isAdminEntry): ?>
-            <div class="mb-6 rounded-lg border border-slate-200 bg-white p-5">
-                <label for="client_id" class="block text-sm font-medium text-slate-700">Klien</label>
-                <select id="client_id" name="client_id" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
-                    <option value="">-- Pilih Klien --</option>
-                    <?php foreach ($clients as $client): ?>
-                        <option value="<?= e($client['id']) ?>" <?= old('client_id') === (string) $client['id'] ? 'selected' : '' ?>>
-                            <?= e($client['business_name']) ?> - <?= e($client['name']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+            <div class="mb-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <span class="text-sm font-semibold text-slate-900">Informasi Pemesan / Klien</span>
+                    <div class="flex items-center gap-4 text-xs">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+                            <input type="radio" name="client_mode" value="existing" checked id="mode_existing" class="text-slate-900 focus:ring-slate-900">
+                            <span>Klien Terdaftar</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700">
+                            <input type="radio" name="client_mode" value="new" id="mode_new" class="text-slate-900 focus:ring-slate-900">
+                            <span>+ Pelanggan Baru (Auto-Register)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Mode 1: Existing Client Selector -->
+                <div id="section_existing_client" class="mt-4">
+                    <label for="client_id" class="block text-xs font-medium text-slate-600">Pilih Klien Terdaftar</label>
+                    <select id="client_id" name="client_id" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none">
+                        <option value="">-- Pilih Klien --</option>
+                        <?php foreach ($clients as $client): ?>
+                            <option value="<?= e($client['id']) ?>" <?= old('client_id') === (string) $client['id'] ? 'selected' : '' ?>>
+                                <?= e($client['business_name']) ?> - <?= e($client['name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <!-- Mode 2: New Client Registration -->
+                <div id="section_new_client" class="mt-4 hidden space-y-3">
+                    <div class="rounded-md border border-amber-200 bg-amber-50/70 p-2.5 text-xs text-amber-800">
+                        ℹ️ Akun klien baru akan otomatis dibuatkan. Pelanggan nantinya dapat mengklaim & mengaktifkan akun mereka di halaman pendaftaran web menggunakan email yang dicantumkan.
+                    </div>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                            <label for="new_client_business" class="block text-xs font-medium text-slate-700">Nama Perusahaan / Bisnis <span class="text-rose-500">*</span></label>
+                            <input type="text" id="new_client_business" name="new_client_business" value="<?= e(old('new_client_business')) ?>"
+                                   placeholder="Contoh: PT Sumber Rezeki / Cafe Kenangan"
+                                   class="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="new_client_name" class="block text-xs font-medium text-slate-700">Nama PIC (Kontak Pemesan) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="new_client_name" name="new_client_name" value="<?= e(old('new_client_name')) ?>"
+                                   placeholder="Contoh: Budi Santoso"
+                                   class="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="new_client_email" class="block text-xs font-medium text-slate-700">Email <span class="text-rose-500">*</span></label>
+                            <input type="email" id="new_client_email" name="new_client_email" value="<?= e(old('new_client_email')) ?>"
+                                   placeholder="budi@sumberrezeki.test"
+                                   class="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="new_client_phone" class="block text-xs font-medium text-slate-700">Nomor WhatsApp / HP</label>
+                            <input type="text" id="new_client_phone" name="new_client_phone" value="<?= e(old('new_client_phone')) ?>"
+                                   placeholder="081234567890"
+                                   class="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="new_client_address" class="block text-xs font-medium text-slate-700">Alamat Perusahaan / Pengiriman</label>
+                        <textarea id="new_client_address" name="new_client_address" rows="2"
+                                  placeholder="Alamat kantor atau lokasi acara pengiriman..."
+                                  class="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-500 focus:outline-none"><?= e(old('new_client_address')) ?></textarea>
+                    </div>
+                </div>
             </div>
         <?php endif; ?>
 
@@ -61,7 +117,7 @@ $isAdminEntry = $isAdminEntry ?? false;
                     <div class="grid grid-cols-2 gap-3 text-xs">
                         <div>
                             <span class="text-slate-400">Pemesan:</span>
-                            <div class="font-medium text-slate-900"><?= e($checkoutActor) ?></div>
+                            <div class="font-medium text-slate-900" id="review-actor-display"><?= e($checkoutActor) ?></div>
                         </div>
                         <div>
                             <span class="text-slate-400">Metode Pengiriman:</span>
@@ -609,6 +665,31 @@ document.addEventListener('DOMContentLoaded', () => {
         checkedDelivery.closest('.delivery-card').classList.add('border-slate-900', 'bg-slate-50', 'ring-2', 'ring-slate-900');
     }
 
+    // Client Mode Switcher for Admin Walk-in entry
+    const modeExisting = document.getElementById('mode_existing');
+    const modeNew = document.getElementById('mode_new');
+    const secExisting = document.getElementById('section_existing_client');
+    const secNew = document.getElementById('section_new_client');
+    const selectClient = document.getElementById('client_id');
+
+    if (modeExisting && modeNew && secExisting && secNew) {
+        function updateClientMode() {
+            if (modeNew.checked) {
+                secExisting.classList.add('hidden');
+                secNew.classList.remove('hidden');
+                if (selectClient) selectClient.removeAttribute('required');
+            } else {
+                secExisting.classList.remove('hidden');
+                secNew.classList.add('hidden');
+                if (selectClient) selectClient.setAttribute('required', 'required');
+            }
+        }
+
+        modeExisting.addEventListener('change', updateClientMode);
+        modeNew.addEventListener('change', updateClientMode);
+        updateClientMode();
+    }
+
     // 6. Review Screen Trigger & Stop (NO ORDER SUBMISSION)
     btnOpenReview.addEventListener('click', () => {
         if (!currentQuote) return;
@@ -616,6 +697,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const selDate = deliverySelect.value;
         const selectedDeliveryRadio = document.querySelector('input[name="delivery_method"]:checked');
         const deliveryMethod = selectedDeliveryRadio ? selectedDeliveryRadio.value : 'GoSend';
+
+        // Update Actor Display in Review Modal
+        const actorDisplay = document.getElementById('review-actor-display');
+        if (actorDisplay) {
+            if (modeNew && modeNew.checked) {
+                const biz = document.getElementById('new_client_business')?.value || 'Klien Baru';
+                const pic = document.getElementById('new_client_name')?.value || '';
+                actorDisplay.textContent = pic ? (biz + ' (' + pic + ')') : biz;
+            } else if (selectClient) {
+                const selText = selectClient.options[selectClient.selectedIndex]?.text || '-';
+                actorDisplay.textContent = selText !== '-- Pilih Klien --' ? selText : 'Belum dipilih';
+            }
+        }
 
         document.getElementById('review-delivery-method').textContent = deliveryMethod;
         document.getElementById('review-delivery-date').textContent = selDate ? (capacityByDate[selDate]?.formatted_date || selDate) : 'Belum dipilih';
