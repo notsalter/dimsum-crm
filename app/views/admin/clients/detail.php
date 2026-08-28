@@ -156,27 +156,35 @@ $tierClass = $tierBadges[$client['tier_label']] ?? $tierBadges['Bronze'];
                 </select>
             </div>
 
-            <!-- WhatsApp Quick Action & Template Box -->
+            <!-- WhatsApp Quick Action & Editable Template Box -->
             <?php if (!empty($client['phone'])): ?>
                 <div class="rounded-md border border-emerald-200 bg-emerald-50/70 p-3 text-xs">
                     <div class="flex items-center justify-between">
-                        <span class="font-semibold text-emerald-900 flex items-center gap-1.5">
-                            <span>📱</span> Hubungi via WhatsApp
-                        </span>
+                        <label for="waMessageText" class="font-semibold text-emerald-900 flex items-center gap-1.5 cursor-pointer">
+                            <span>📱</span> Pesan WhatsApp (Dapat Diedit)
+                        </label>
                         <a id="waDirectBtn" href="#" target="_blank" rel="noopener noreferrer"
                            class="inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition"
-                           title="Buka WhatsApp dengan pesan template ini">
+                           title="Buka WhatsApp dengan pesan di bawah ini">
                             <span>Buka WA</span> &rarr;
                         </a>
                     </div>
-                    <div class="mt-2 text-slate-700 bg-white p-2.5 rounded border border-emerald-100 leading-relaxed text-xs" id="waTemplatePreview">
-                        <!-- Populated by JS -->
-                    </div>
-                    <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+                    
+                    <textarea id="waMessageText" rows="3"
+                              class="mt-2 w-full rounded border border-emerald-300 bg-white p-2.5 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none leading-relaxed"
+                              placeholder="Ketik atau sesuaikan pesan WhatsApp di sini..."></textarea>
+
+                    <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
                         <span>Penerima: <strong class="text-slate-800"><?= e($client['phone']) ?></strong></span>
-                        <button type="button" id="useTemplateBtn" class="text-emerald-700 font-semibold underline hover:text-emerald-900">
-                            Salin Template ke Catatan &darr;
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="resetTemplateBtn" class="text-slate-500 underline hover:text-slate-700" title="Kembalikan pesan ke template bawaan">
+                                Reset Template
+                            </button>
+                            <span class="text-slate-300">|</span>
+                            <button type="button" id="useTemplateBtn" class="text-emerald-700 font-semibold underline hover:text-emerald-900">
+                                Salin ke Catatan &darr;
+                            </button>
+                        </div>
                     </div>
                 </div>
             <?php else: ?>
@@ -318,38 +326,51 @@ document.addEventListener('DOMContentLoaded', function () {
     const waTemplates = <?= json_encode(wa_templates($client['name'], $client['business_name']), JSON_UNESCAPED_UNICODE) ?>;
     const clientPhone = <?= json_encode(format_wa_number($client['phone'])) ?>;
     const typeSelect = document.getElementById('interaction_type');
-    const waPreview = document.getElementById('waTemplatePreview');
+    const waMessageText = document.getElementById('waMessageText');
     const waDirectBtn = document.getElementById('waDirectBtn');
+    const resetTemplateBtn = document.getElementById('resetTemplateBtn');
     const useTemplateBtn = document.getElementById('useTemplateBtn');
     const notesArea = document.getElementById('notes');
 
-    function updateTemplate() {
-        const selectedType = typeSelect ? typeSelect.value : 'follow_up';
-        const template = waTemplates[selectedType] || waTemplates['follow_up'] || '';
-        
-        if (waPreview) {
-            waPreview.textContent = template;
-        }
-        if (waDirectBtn) {
-            if (clientPhone) {
-                waDirectBtn.href = 'https://wa.me/' + clientPhone + '?text=' + encodeURIComponent(template);
-                waDirectBtn.classList.remove('opacity-50', 'pointer-events-none');
-            } else {
-                waDirectBtn.href = '#';
-                waDirectBtn.classList.add('opacity-50', 'pointer-events-none');
-            }
+    function syncWaLink() {
+        if (!waDirectBtn) return;
+        const currentText = waMessageText ? waMessageText.value : '';
+        if (clientPhone) {
+            waDirectBtn.href = 'https://wa.me/' + clientPhone + '?text=' + encodeURIComponent(currentText);
+            waDirectBtn.classList.remove('opacity-50', 'pointer-events-none');
+        } else {
+            waDirectBtn.href = '#';
+            waDirectBtn.classList.add('opacity-50', 'pointer-events-none');
         }
     }
 
+    function applyTemplate() {
+        const selectedType = typeSelect ? typeSelect.value : 'follow_up';
+        const template = waTemplates[selectedType] || waTemplates['follow_up'] || '';
+        if (waMessageText) {
+            waMessageText.value = template;
+        }
+        syncWaLink();
+    }
+
     if (typeSelect) {
-        typeSelect.addEventListener('change', updateTemplate);
-        updateTemplate();
+        typeSelect.addEventListener('change', applyTemplate);
+        applyTemplate();
+    }
+
+    // Real-time link update whenever admin edits the prefilled textbox
+    if (waMessageText) {
+        waMessageText.addEventListener('input', syncWaLink);
+    }
+
+    if (resetTemplateBtn) {
+        resetTemplateBtn.addEventListener('click', applyTemplate);
     }
 
     if (useTemplateBtn && notesArea) {
         useTemplateBtn.addEventListener('click', function () {
-            const selectedType = typeSelect ? typeSelect.value : 'follow_up';
-            notesArea.value = waTemplates[selectedType] || '';
+            const textToCopy = waMessageText ? waMessageText.value : '';
+            notesArea.value = textToCopy;
             notesArea.focus();
         });
     }
@@ -357,8 +378,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (waDirectBtn && notesArea) {
         waDirectBtn.addEventListener('click', function () {
             if (notesArea.value.trim() === '') {
-                const selectedType = typeSelect ? typeSelect.value : 'follow_up';
-                notesArea.value = '[WhatsApp Dikirim]\n' + (waTemplates[selectedType] || '');
+                const textToCopy = waMessageText ? waMessageText.value : '';
+                notesArea.value = '[WhatsApp Dikirim]\n' + textToCopy;
             }
         });
     }
