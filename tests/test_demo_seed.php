@@ -139,3 +139,4 @@ if ($failures !== []) {
 
 echo "all demo seed checks passed\n";
 exit(0);
+

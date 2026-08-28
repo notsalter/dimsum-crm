@@ -25,7 +25,7 @@
 | S17 | RFM engine               | DONE | rfm-engine | pure scoring + DB recalculation, 61 checks pass, upsert idempotent |
 | S18 | Analytics + client 360   | DONE | analytics-dashboard | admin dashboard with RFM tiers, recalculation trigger, at-risk list, unified client 360 view, queue tier badges |
 | S19 | Black box testing        | DONE | blackbox-tests | docs/BLACKBOX_TESTS.md 58 scenarios across all 12 modules tested and documented, 100% pass |
-| S20 | Demo seed                | AWAITING_REVIEW | demo-seed | 6-month historical demo dataset with Gold, Silver, Bronze, At-Risk clients, capacity ceiling demo, live verification & re-upload orders |
+| S20 | Demo seed                | DONE | demo-seed | 6-month historical demo dataset with Gold, Silver, Bronze, At-Risk clients, capacity ceiling demo, live verification & re-upload orders |
 
 ## Decisions
 D1, D2 — see docs/PLAN.md §4.

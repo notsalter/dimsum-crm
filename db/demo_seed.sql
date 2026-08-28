@@ -147,3 +147,4 @@ INSERT INTO client_interactions (id, user_id, admin_id, interaction_type, notes,
 (1, 4, 1, 'follow_up', 'Menghubungi PIC Rian Pratama melalui WhatsApp untuk follow-up status kebutuhan katering kantor bulan ini.', DATE_SUB(NOW(), INTERVAL 2 DAY)),
 (2, 2, 1, 'penawaran', 'Mengirimkan proposal penawaran paket katering korporat dan diskon early bird HUT Bank Megah.', DATE_SUB(NOW(), INTERVAL 10 DAY)),
 (3, 3, 1, 'komplain', 'Menerima masukan terkait saus sambal yang kurang pada pengiriman sebelumnya, telah dikirimkan kompensasi.', DATE_SUB(NOW(), INTERVAL 34 DAY));
+

@@ -24,3 +24,4 @@ imagepng($im, $target);
 imagedestroy($im);
 
 echo "Demo payment proof created at $target\n";
+
