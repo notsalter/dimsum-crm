@@ -59,6 +59,12 @@ function create_order(PDO $db, int $userId, array $payload): int
         throw new LogicException('create_order() owns its transaction (PLAN.md D2) and cannot run inside one.');
     }
 
+    $userStmt = $db->prepare("SELECT id FROM users WHERE id = ? LIMIT 1");
+    $userStmt->execute([$userId]);
+    if ($userStmt->fetch() === false) {
+        throw new InvalidArgumentException('Akun pemesan tidak ditemukan di sistem.');
+    }
+
     $deliveryDate   = order_valid_date((string) ($payload['delivery_date'] ?? ''));
     $deliveryMethod = (string) ($payload['delivery_method'] ?? '');
 
