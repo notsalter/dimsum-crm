@@ -142,3 +142,44 @@ function client_360_find(PDO $db, int $clientId): ?array
     return $client;
 }
 
+function clients_list(PDO $db, array $filters = []): array
+{
+    $where = ["u.role = 'client'"];
+    $params = [];
+
+    if (!empty($filters['search'])) {
+        $where[] = '(u.name LIKE :search OR u.business_name LIKE :search OR u.email LIKE :search OR u.phone LIKE :search)';
+        $params['search'] = '%' . $filters['search'] . '%';
+    }
+
+    if (!empty($filters['tier'])) {
+        $where[] = "COALESCE(m.tier_label, 'Bronze') = :tier";
+        $params['tier'] = $filters['tier'];
+    }
+
+    if (isset($filters['is_at_risk']) && $filters['is_at_risk'] !== '') {
+        $where[] = 'COALESCE(m.is_at_risk, 0) = :is_at_risk';
+        $params['is_at_risk'] = (int) $filters['is_at_risk'];
+    }
+
+    $whereClause = implode(' AND ', $where);
+
+    $sql = "
+        SELECT u.id, u.name, u.business_name, u.email, u.phone, u.company_address, u.created_at,
+               COALESCE(m.tier_label, 'Bronze') AS tier_label,
+               COALESCE(m.segment_label, 'New / About to Sleep') AS segment_label,
+               COALESCE(m.is_at_risk, 0) AS is_at_risk,
+               m.rfm_score, m.recency_days, m.frequency_count, m.monetary_value,
+               (SELECT COUNT(*) FROM orders o WHERE o.user_id = u.id) AS total_orders,
+               (SELECT COALESCE(SUM(o.total_amount), 0) FROM orders o WHERE o.user_id = u.id AND o.status != 'Dibatalkan') AS total_spent
+        FROM users u
+        LEFT JOIN crm_rfm_metrics m ON m.user_id = u.id
+        WHERE {$whereClause}
+        ORDER BY u.business_name ASC, u.id ASC
+    ";
+
+    $stmt = $db->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchAll();
+}
+

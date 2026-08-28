@@ -15,9 +15,12 @@ $filters = [
     'delivery_date' => isset($_GET['delivery_date']) && $_GET['delivery_date'] !== '' ? trim((string) $_GET['delivery_date']) : null,
 ];
 
+$sortBy  = isset($_GET['sort']) && is_string($_GET['sort']) ? trim($_GET['sort']) : 'id';
+$sortDir = isset($_GET['dir']) && strtolower($_GET['dir']) === 'asc' ? 'asc' : 'desc';
+
 $totalCount = orders_count($db, $filters);
 $pager      = paginate($totalCount, 10, get_int('page', 1));
-$orders     = orders_page($db, $filters, $pager['per_page'], $pager['offset']);
+$orders     = orders_page($db, $filters, $pager['per_page'], $pager['offset'], $sortBy, $sortDir);
 
 $title = 'Antrean Pesanan';
 

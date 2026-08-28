@@ -32,10 +32,14 @@ if (!empty($lastCalculatedAt)) {
 </div>
 
 <!-- Navigation Shortcut Cards -->
-<div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+<div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
     <a href="/admin/orders/" class="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400">
         <span class="font-medium text-slate-900">Antrean Pesanan</span>
         <span class="mt-1 block text-xs text-slate-500">Verifikasi pembayaran & antrean status.</span>
+    </a>
+    <a href="/admin/clients/" class="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400">
+        <span class="font-medium text-slate-900">Daftar Klien</span>
+        <span class="mt-1 block text-xs text-slate-500">Direktori akun, segmen RFM & WhatsApp.</span>
     </a>
     <a href="/admin/orders/create.php" class="rounded-lg border border-slate-200 bg-white p-4 hover:border-slate-400">
         <span class="font-medium text-slate-900">Catat Pesanan</span>
