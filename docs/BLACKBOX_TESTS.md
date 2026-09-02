@@ -21,14 +21,14 @@ Dokumen ini menyajikan hasil pengujian fungsionalitas sistem **Dimsum Jakarta CR
 | 9 | Pengguna tanpa session (tamu) mengakses URL terproteksi | Mengakses langsung `/klien/checkout.php` atau `/admin/orders/` di browser | Akses ditolak oleh role guard pada baris 1, dialihkan ke halaman login `/login.php` | Permintaan dicegat oleh `guard_client.php` / `guard_admin.php`, pengguna diarahkan ke `/login.php` | **Valid** |
 | 10 | Pengguna dengan role `client` mengakses area admin | Pengguna login sebagai klien mencoba mengakses `/admin/orders/` atau `/admin/capacity/` | Akses ditolak oleh `guard_admin.php` (HTTP 403 Forbidden atau dialihkan) | Akses dicegat oleh `guard_admin.php`, akses halaman admin ditolak bagi non-admin | **Valid** |
 | **C** | **Mesin Penetapan Harga BYOB & Promo Trigger (`app/services/pricing.php`)** | | | | |
-| 11 | **Kasus 1:** 4 steam + 1 lumpia | 4 Steam (@4.000) + 1 Lumpia (@5.000) | `food_subtotal`: 21.000,00; `box_fee`: 1.000,00 (1 box); `total_amount`: 22.000,00; `total_pcs`: 5; `promo_applied`: false | `food`: 21.000, `box`: 1.000, `total`: 22.000, `pcs`: 5, `promo`: false | **Valid** |
-| 12 | **Kasus 2:** 5 steam | 5 Steam (@4.000) | `food_subtotal`: 20.000,00; `box_fee`: 1.000,00 (1 box); `total_amount`: 21.000,00; `total_pcs`: 5; `promo_applied`: false | `food`: 20.000, `box`: 1.000, `total`: 21.000, `pcs`: 5, `promo`: false | **Valid** |
-| 13 | **Kasus 3:** 6 steam (pembulatan box ke atas) | 6 Steam (@4.000) | `food_subtotal`: 24.000,00; `box_fee`: 2.000,00 (2 box); `total_amount`: 26.000,00; `total_pcs`: 6; `promo_applied`: false | `food`: 24.000, `box`: 2.000, `total`: 26.000, `pcs`: 6 (item ke-6 memicu box ke-2) | **Valid** |
-| 14 | **Kasus 4:** Subtotal makanan tepat Rp150.000 (30 lumpia) | 30 Lumpia (@5.000) | `food_subtotal`: 150.000,00; `box_fee`: 0,00 (waived); `total_amount`: 150.000,00; `total_pcs`: 30; `promo_applied`: true; tercatat item kemasan Rp0,00 qty 1 | `food`: 150.000, `box`: 0, `total`: 150.000, `promo`: true, baris kemasan promo Rp0,00 tercatat | **Valid** |
-| 15 | **Kasus 5:** Subtotal makanan Rp149.000 (36 steam + 1 lumpia) | 36 Steam (@4.000) + 1 Lumpia (@5.000) | `food_subtotal`: 149.000,00 (1 band di bawah ambang batas); `box_fee`: 8.000,00 (8 box); `total_amount`: 157.000,00; `promo_applied`: false | `food`: 149.000, `box`: 8.000, `total`: 157.000, `promo`: false, tidak ada kemasan promo | **Valid** |
-| 16 | **Kasus 6:** 1x Kotak Gede (Platter 45 pcs) | 1 Platter Kotak Gede (@185.000, non-customizable) | `food_subtotal`: 185.000,00; `box_fee`: 0,00; `total_amount`: 185.000,00; `total_pcs`: 45; `promo_applied`: false | `food`: 185.000, `box`: 0, `total`: 185.000, `pcs`: 45, `promo`: false | **Valid** |
-| 17 | **Kasus 7:** Keranjang kosong | `lines` = `[]` | Ditolak, melempar `InvalidArgumentException` dengan pesan `"Keranjang kosong."` | Permintaan ditolak dengan exception `"Keranjang kosong."` | **Valid** |
-| 18 | **Kasus 8:** Kuantitas negatif, nol, pecahan, string, atau produk tidak terdaftar | Kuantitas: `-3`, `"-3"`, `0`, `2.5`, `"2.5"`, `3.0`, `""`, `null`, atau `product_id: 99` | Seluruh input tidak valid ditolak dan melempar `InvalidArgumentException` | Seluruh 9 variasi input kuantitas dan ID produk invalid berhasil ditolak | **Valid** |
+| 11 | **Case 1 — 4 steam + 1 lumpia** | 4 Steam (@4.000) + 1 Lumpia (@5.000) | `food_subtotal`: 21.000,00; `box_fee`: 1.000,00 (1 box); `total_amount`: 22.000,00; `total_pcs`: 5; `promo_applied`: false | `food`: 21.000, `box`: 1.000, `total`: 22.000, `pcs`: 5, `promo`: false | **Valid** |
+| 12 | **Case 2 — 5 steam** | 5 Steam (@4.000) | `food_subtotal`: 20.000,00; `box_fee`: 1.000,00 (1 box); `total_amount`: 21.000,00; `total_pcs`: 5; `promo_applied`: false | `food`: 20.000, `box`: 1.000, `total`: 21.000, `pcs`: 5, `promo`: false | **Valid** |
+| 13 | **Case 3 — 6 steam** | 6 Steam (@4.000) | `food_subtotal`: 24.000,00; `box_fee`: 2.000,00 (2 box); `total_amount`: 26.000,00; `total_pcs`: 6; `promo_applied`: false | `food`: 24.000, `box`: 2.000, `total`: 26.000, `pcs`: 6 (item ke-6 memicu box ke-2) | **Valid** |
+| 14 | **Case 4 — food subtotal exactly 150000 (30 lumpia)** | 30 Lumpia (@5.000) | `food_subtotal`: 150.000,00; `box_fee`: 0,00 (waived); `total_amount`: 150.000,00; `total_pcs`: 30; `promo_applied`: true; tercatat item kemasan Rp0,00 qty 1 | `food`: 150.000, `box`: 0, `total`: 150.000, `promo`: true, baris kemasan promo Rp0,00 tercatat | **Valid** |
+| 15 | **Case 5 — food subtotal 149000 (36 steam + 1 lumpia)** | 36 Steam (@4.000) + 1 Lumpia (@5.000) | `food_subtotal`: 149.000,00 (1 band di bawah ambang batas); `box_fee`: 8.000,00 (8 box); `total_amount`: 157.000,00; `promo_applied`: false | `food`: 149.000, `box`: 8.000, `total`: 157.000, `promo`: false, tidak ada kemasan promo | **Valid** |
+| 16 | **Case 6 — 1x Kotak Gede** | 1 Platter Kotak Gede (@185.000, non-customizable) | `food_subtotal`: 185.000,00; `box_fee`: 0,00; `total_amount`: 185.000,00; `total_pcs`: 45; `promo_applied`: false | `food`: 185.000, `box`: 0, `total`: 185.000, `pcs`: 45, `promo`: false | **Valid** |
+| 17 | **Case 7 — empty cart** | `lines` = `[]` | Ditolak, melempar `InvalidArgumentException` dengan pesan `"Keranjang kosong."` | Permintaan ditolak dengan exception `"Keranjang kosong."` | **Valid** |
+| 18 | **Case 8 — negative or fractional quantity** | Kuantitas: `-3`, `"-3"`, `0`, `2.5`, `"2.5"`, `3.0`, `""`, `null`, atau `product_id: 99` | Seluruh input tidak valid ditolak dan melempar `InvalidArgumentException` | Seluruh 9 variasi input kuantitas dan ID produk invalid berhasil ditolak | **Valid** |
 | **D** | **Manajemen Kapasitas Produksi (`app/services/capacity.php`, `/admin/capacity/`)** | | | | |
 | 19 | Pengecekan sisa kuota pada tanggal baru yang belum dibuka | Tanggal masa depan (misal: `2099-01-15`), kuota default `DEFAULT_CAPACITY = 300` | Sisa kapasitas mengembalikan nilai 300 pcs | Fungsi `capacity_remaining()` mengembalikan nilai tepat 300 pcs | **Valid** |
 | 20 | Komitmen kuota produksi yang valid (dalam batas ceiling) | Komit 100 pcs pada tanggal dengan ceiling 300 pcs | Baris kapasitas terbuat di database, `booked_pcs = 100`, sisa kapasitas menjadi 200 pcs | `booked_pcs` bertambah 100, sisa kapasitas berkurang menjadi 200 pcs | **Valid** |
@@ -44,7 +44,7 @@ Dokumen ini menyajikan hasil pengujian fungsionalitas sistem **Dimsum Jakarta CR
 | 29 | Penulisan baris kemasan gratis untuk pesanan promo (≥ Rp150.000) | Pesanan dengan subtotal makanan Rp150.000 (30 lumpia) | `orders.promo_applied = 1`, baris `order_items` mencatat produk `Kotak Besar (Promo)` dengan `subtotal = 0.00`, `quantity = 1`, `total_pcs` kapasitas = 30 | Baris kemasan promo tersimpan dengan subtotal Rp0,00 dan tidak membebani kuota kapasitas | **Valid** |
 | 30 | Rollback transaksi saat terjadi kegagalan insert pesanan | Simulasi kegagalan database pada loop penyimpanan `order_items` | Transaksi di-rollback penuh, tidak ada baris yang tersisa di tabel `orders` maupun `order_items` | Seluruh data pesanan di-rollback, tidak terjadi data yatim (*orphan records*) | **Valid** |
 | **F** | **Unggah Bukti Bayar & Akses Terproteksi (`/klien/upload_proof.php`, `/proof.php`)** | | | | |
-| 31 | Unggah bukti pembayaran valid (format JPG/PNG/PDF ukuran wajar) | File bukti transfer: `transfer_struk.jpg` (ukuran 250 KB) | File tersimpan di direktori privat `storage/payment_proofs/` dengan hash acak, nama file tercatat di `orders.payment_proof` | File terenkapsulasi di storage privat, nama file acak tercatat pada order | **Valid** |
+| 31 | Unggah bukti pembayaran valid dan uji akses langsung ke storage | File PNG valid, lalu GET `/storage/payment_proofs/{nama_acak}` dan `/../storage/payment_proofs/{nama_acak}` | File tersimpan dengan nama acak di luar `public/`; kedua URL langsung mengembalikan HTTP 404 | Upload dan penamaan acak berhasil, tetapi kedua URL langsung mengembalikan HTTP 200, bukan 404 | **Tidak Valid** |
 | 32 | Unggah file dengan tipe/ekstensi tidak sah (*invalid MIME type*) | File teks: `exploit.php` atau `script.sh` | Unggahan ditolak dengan pesan kesalahan tipe file yang diizinkan (JPG, PNG, PDF) | Sistem menolak unggahan dan mengembalikan pesan error validasi | **Valid** |
 | 33 | Klien mengakses bukti pembayaran milik pesanannya sendiri | Klien A meminta file `/proof.php?order_id={id_order_A}` | Sistem memverifikasi kepemilikan dan menyajikan berkas dengan header `Content-Type` yang sesuai | Berkas bukti bayar disajikan secara aman | **Valid** |
 | 34 | Klien mencoba mengakses bukti pembayaran milik klien lain | Klien B meminta file `/proof.php?order_id={id_order_A}` | Akses ditolak (HTTP 403 / Forbidden), file tidak disajikan | Akses diblokir, sistem mencegah *cross-client data leak* | **Valid** |
@@ -78,13 +78,28 @@ Dokumen ini menyajikan hasil pengujian fungsionalitas sistem **Dimsum Jakarta CR
 | 56 | Tampilan ringkasan dashboard analitik dan pemicu rekalkulasi | Admin membuka dashboard `/admin/` dan menekan tombol `"Hitung Ulang Segmentasi"` | Dashboard menampilkan ringkasan jumlah klien per tier (Gold, Silver, Bronze), timestamp kalkulasi, dan daftar akun At-Risk | Seluruh metrik analitik ter-refresh, timestamp ter-update, tabel At-Risk tersaji | **Valid** |
 | 57 | Tampilan badge tier dan status At-Risk pada antrean pesanan | Admin membuka `/admin/orders/` | Setiap baris pesanan menampilkan badge tier klien (Gold/Silver/Bronze) dan tag At-Risk (jika ada) | Antrean pesanan menyajikan badge tier dan tag At-Risk sesuai spesifikasi PRD §9.2 | **Valid** |
 | 58 | Alur lengkap retensi (*Retention Loop Walkable*) pada Profil Klien 360 | Admin melihat klien At-Risk di dashboard &rarr; membuka Profil 360 &rarr; mencatat follow-up &rarr; riwayat interaksi ter-update di layar yang sama | Seluruh data profil, skor RFM, riwayat order, riwayat kontak, dan form interaksi tampil dalam 1 halaman tanpa meninggalkan sistem | Seluruh siklus retensi berhasil dieksekusi dalam satu halaman terpadu (PRD §8.6) | **Valid** |
+| 59 | Klien lain mencoba mengunggah ulang bukti untuk pesanan yang bukan miliknya | Klien B POST `/klien/reupload.php` memakai `order_id` milik Klien A dan bukti PNG valid | Permintaan ditolak tanpa mengubah pesanan dan menampilkan pesan `"Pesanan tidak ditemukan."` | Alur tidak menampilkan pesan `"Pesanan tidak ditemukan."`; pemeriksaan HTTP `G3` gagal | **Tidak Valid** |
+| 60 | Aksi status Admin dapat dijalankan dari sistem yang berjalan | Admin membuka detail pesanan dan menjalankan verifikasi, penolakan, pembatalan, atau penyelesaian | Form Admin memanggil handler publik yang meneruskan perubahan ke whitelist transisi pada service | Detail Admin memuat form, tetapi tidak ditemukan pemanggilan fungsi transisi dari `public/`; aksi tidak terjangkau melalui HTTP | **Tidak Valid** |
 
 ---
 
 ## Ringkasan Eksekusi Pengujian
 
-- **Total Skenario Diuji:** 58 Skenario
-- **Hasil Sesuai / Berhasil (Valid):** 58 Skenario (100%)
-- **Hasil Gagal / Kendala:** 0 Skenario (0%)
-- **Kesimpulan Akhir:** Seluruh fungsi sistem berjalan sesuai dengan aturan bisnis pada **PRD** dan kontrak arsitektur pada **PLAN.md**.
+- **Total Skenario Diuji:** 60 skenario
+- **Hasil Sesuai / Berhasil (Valid):** 57 skenario (95%)
+- **Hasil Gagal / Kendala:** 3 skenario (5%)
+- **Kesimpulan Akhir:** Service-layer black box lulus seluruh baris. Pengujian HTTP menemukan tiga ketidaksesuaian yang harus ditinjau sebelum hasil dapat dinyatakan sepenuhnya valid.
+
+## Daftar Kegagalan
+
+1. **F2 / No. 31:** URL langsung menuju `storage/payment_proofs` mengembalikan HTTP 200, sedangkan hasil yang diharapkan adalah HTTP 404.
+2. **G3 / No. 59:** Percobaan unggah ulang oleh klien yang bukan pemilik tidak menampilkan pesan `"Pesanan tidak ditemukan."` yang diharapkan oleh pengujian.
+3. **G5 / No. 60:** Fungsi perubahan status tersedia dan lulus pada service layer, tetapi belum terjangkau dari handler HTTP di bawah `public/`.
+
+## Catatan Eksekusi
+
+- `php tests/blackbox_service.php`: lulus, keluaran akhir `all service-layer black box rows passed`.
+- `php tests/blackbox_http.php`: runner berhenti sebelum skenario karena query fixture pada baris 185 memiliki placeholder `?` tanpa binding (`SQLSTATE[HY093]`).
+- Seluruh skenario HTTP kemudian dieksekusi dengan salinan runtime non-persisten yang hanya melewati query redundan tersebut. Server dijalankan dengan `public/` sebagai document root dan direktori session yang dapat ditulis. Hasil akhir: `3 FAILED: F2, G3, G5`.
+- Tidak ada perbaikan pada kode aplikasi maupun runner pengujian dalam pekerjaan ini.
 
