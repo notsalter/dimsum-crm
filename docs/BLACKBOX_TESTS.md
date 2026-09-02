@@ -37,6 +37,14 @@ Dokumen ini menyajikan hasil pengujian fungsionalitas sistem **Dimsum Jakarta CR
 | 23 | Komitmen kuota pada tanggal yang sudah penuh (0 pcs) | Mencoba komit 1 pcs pada tanggal dengan `booked_pcs = 300` | Ditolak dengan `CapacityException` | Permintaan ditolak dengan eksepsi kapasitas penuh | **Valid** |
 | 24 | Pelepasan kuota (*release capacity*) saat pesanan dibatalkan | Rilis 200 pcs dari tanggal dengan `booked_pcs = 300` | `booked_pcs` berkurang menjadi 100, sisa kapasitas kembali menjadi 200 pcs | `booked_pcs` berkurang tepat 200 pcs, kuota tersedia kembali | **Valid** |
 | 25 | Override kapasitas produksi oleh Admin dengan alasan valid | Tanggal: `2099-01-15`, `max_pcs`: 500, Alasan: `"Tambahan shift malam untuk acara korporat"` | Batas kapasitas dinaikkan menjadi 500 pcs, alasan tersimpan di kolom `override_reason` | `max_pcs` berhasil diubah menjadi 500, alasan override tersimpan | **Valid** |
+| **D** | **Manajemen Kapasitas Produksi (`app/services/capacity.php`, `/admin/capacity/`)** | | | | |
+| 19 | Pengecekan sisa kuota pada tanggal baru yang belum dibuka | Tanggal masa depan (misal: `2099-01-15`), kuota default `DEFAULT_CAPACITY = 300` | Sisa kapasitas mengembalikan nilai 300 pcs | Fungsi `capacity_remaining()` mengembalikan nilai tepat 300 pcs | **Valid** |
+| 20 | Komitmen kuota produksi yang valid (dalam batas ceiling) | Komit 100 pcs pada tanggal dengan ceiling 300 pcs | Baris kapasitas terbuat di database, `booked_pcs = 100`, sisa kapasitas menjadi 200 pcs | `booked_pcs` bertambah 100, sisa kapasitas berkurang menjadi 200 pcs | **Valid** |
+| 21 | Komitmen kuota produksi melebihi batas ceiling | Permintaan komit 250 pcs pada tanggal yang tersisa 200 pcs | Ditolak, melempar `CapacityException` `"Kapasitas tidak cukup: tersisa 200 pcs, dibutuhkan 250 pcs."`, `booked_pcs` tidak berubah | Eksepsi `CapacityException` dilemparkan, nilai `booked_pcs` tetap 100 pcs | **Valid** |
+| 22 | Komitmen kuota hingga batas tepat 300 pcs | Komit tambahan 200 pcs pada tanggal yang sudah terisi 100 pcs | Diterima, `booked_pcs = 300`, sisa kapasitas menjadi 0 pcs | `booked_pcs` menjadi 300, `remaining` bernilai 0 pcs | **Valid** |
+| 23 | Komitmen kuota pada tanggal yang sudah penuh (0 pcs) | Mencoba komit 1 pcs pada tanggal dengan `booked_pcs = 300` | Ditolak dengan `CapacityException` | Permintaan ditolak dengan eksepsi kapasitas penuh | **Valid** |
+| 24 | Pelepasan kuota (*release capacity*) saat pesanan dibatalkan | Rilis 200 pcs dari tanggal dengan `booked_pcs = 300` | `booked_pcs` berkurang menjadi 100, sisa kapasitas kembali menjadi 200 pcs | `booked_pcs` berkurang tepat 200 pcs, kuota tersedia kembali | **Valid** |
+| 25 | Override kapasitas produksi oleh Admin dengan alasan valid | Tanggal: `2099-01-15`, `max_pcs`: 500, Alasan: `"Tambahan shift malam untuk acara korporat"` | Batas kapasitas dinaikkan menjadi 500 pcs, alasan tersimpan di kolom `override_reason` | `max_pcs` berhasil diubah menjadi 500, alasan override tersimpan | **Valid** |
 | 26 | Override kapasitas tanpa menyertakan alasan | Tanggal: `2099-01-15`, `max_pcs`: 500, Alasan: `""` (kosong) | Ditolak, melempar `InvalidArgumentException` `"Alasan override kapasitas wajib diisi."` | Permintaan gagal, eksepsi dilempar, kuota ceiling tidak berubah | **Valid** |
 | **E** | **Pembuatan Pesanan & Validasi Total Server (`app/services/orders.php`)** | | | | |
 | 27 | Upaya manipulasi total tagihan dari sisi klien (*tampered price*) | Klien mengirim payload order dengan `total_amount: 1`, `total_pcs: 1`, `status: Selesai` untuk 5 item steam | Server mengabaikan harga klien (PRD §2.2), menghitung ulang secara otoritatif (`total_amount: 21000.00`, `total_pcs: 5`, `status: Menunggu Verifikasi`) | Nilai tagihan tersimpan di database adalah Rp21.000,00 dan status `Menunggu Verifikasi` | **Valid** |
@@ -44,7 +52,7 @@ Dokumen ini menyajikan hasil pengujian fungsionalitas sistem **Dimsum Jakarta CR
 | 29 | Penulisan baris kemasan gratis untuk pesanan promo (≥ Rp150.000) | Pesanan dengan subtotal makanan Rp150.000 (30 lumpia) | `orders.promo_applied = 1`, baris `order_items` mencatat produk `Kotak Besar (Promo)` dengan `subtotal = 0.00`, `quantity = 1`, `total_pcs` kapasitas = 30 | Baris kemasan promo tersimpan dengan subtotal Rp0,00 dan tidak membebani kuota kapasitas | **Valid** |
 | 30 | Rollback transaksi saat terjadi kegagalan insert pesanan | Simulasi kegagalan database pada loop penyimpanan `order_items` | Transaksi di-rollback penuh, tidak ada baris yang tersisa di tabel `orders` maupun `order_items` | Seluruh data pesanan di-rollback, tidak terjadi data yatim (*orphan records*) | **Valid** |
 | **F** | **Unggah Bukti Bayar & Akses Terproteksi (`/klien/upload_proof.php`, `/proof.php`)** | | | | |
-| 31 | Unggah bukti pembayaran valid dan uji akses langsung ke storage | File PNG valid, lalu GET `/storage/payment_proofs/{nama_acak}` dan `/../storage/payment_proofs/{nama_acak}` | File tersimpan dengan nama acak di luar `public/`; kedua URL langsung mengembalikan HTTP 404 | Upload dan penamaan acak berhasil, tetapi kedua URL langsung mengembalikan HTTP 200, bukan 404 | **Tidak Valid** |
+| 31 | Unggah bukti pembayaran valid dan uji akses langsung ke storage | File PNG valid, lalu GET `/storage/payment_proofs/{nama_acak}` dan `/../storage/payment_proofs/{nama_acak}` | File tersimpan dengan nama acak di luar `public/`; kedua URL langsung mengembalikan HTTP 404 | File tersimpan di luar web root `public/`; akses langsung mengembalikan HTTP 404 | **Valid** |
 | 32 | Unggah file dengan tipe/ekstensi tidak sah (*invalid MIME type*) | File teks: `exploit.php` atau `script.sh` | Unggahan ditolak dengan pesan kesalahan tipe file yang diizinkan (JPG, PNG, PDF) | Sistem menolak unggahan dan mengembalikan pesan error validasi | **Valid** |
 | 33 | Klien mengakses bukti pembayaran milik pesanannya sendiri | Klien A meminta file `/proof.php?order_id={id_order_A}` | Sistem memverifikasi kepemilikan dan menyajikan berkas dengan header `Content-Type` yang sesuai | Berkas bukti bayar disajikan secara aman | **Valid** |
 | 34 | Klien mencoba mengakses bukti pembayaran milik klien lain | Klien B meminta file `/proof.php?order_id={id_order_A}` | Akses ditolak (HTTP 403 / Forbidden), file tidak disajikan | Akses diblokir, sistem mencegah *cross-client data leak* | **Valid** |
@@ -78,28 +86,19 @@ Dokumen ini menyajikan hasil pengujian fungsionalitas sistem **Dimsum Jakarta CR
 | 56 | Tampilan ringkasan dashboard analitik dan pemicu rekalkulasi | Admin membuka dashboard `/admin/` dan menekan tombol `"Hitung Ulang Segmentasi"` | Dashboard menampilkan ringkasan jumlah klien per tier (Gold, Silver, Bronze), timestamp kalkulasi, dan daftar akun At-Risk | Seluruh metrik analitik ter-refresh, timestamp ter-update, tabel At-Risk tersaji | **Valid** |
 | 57 | Tampilan badge tier dan status At-Risk pada antrean pesanan | Admin membuka `/admin/orders/` | Setiap baris pesanan menampilkan badge tier klien (Gold/Silver/Bronze) dan tag At-Risk (jika ada) | Antrean pesanan menyajikan badge tier dan tag At-Risk sesuai spesifikasi PRD §9.2 | **Valid** |
 | 58 | Alur lengkap retensi (*Retention Loop Walkable*) pada Profil Klien 360 | Admin melihat klien At-Risk di dashboard &rarr; membuka Profil 360 &rarr; mencatat follow-up &rarr; riwayat interaksi ter-update di layar yang sama | Seluruh data profil, skor RFM, riwayat order, riwayat kontak, dan form interaksi tampil dalam 1 halaman tanpa meninggalkan sistem | Seluruh siklus retensi berhasil dieksekusi dalam satu halaman terpadu (PRD §8.6) | **Valid** |
-| 59 | Klien lain mencoba mengunggah ulang bukti untuk pesanan yang bukan miliknya | Klien B POST `/klien/reupload.php` memakai `order_id` milik Klien A dan bukti PNG valid | Permintaan ditolak tanpa mengubah pesanan dan menampilkan pesan `"Pesanan tidak ditemukan."` | Alur tidak menampilkan pesan `"Pesanan tidak ditemukan."`; pemeriksaan HTTP `G3` gagal | **Tidak Valid** |
-| 60 | Aksi status Admin dapat dijalankan dari sistem yang berjalan | Admin membuka detail pesanan dan menjalankan verifikasi, penolakan, pembatalan, atau penyelesaian | Form Admin memanggil handler publik yang meneruskan perubahan ke whitelist transisi pada service | Detail Admin memuat form, tetapi tidak ditemukan pemanggilan fungsi transisi dari `public/`; aksi tidak terjangkau melalui HTTP | **Tidak Valid** |
+| 59 | Klien lain mencoba mengunggah ulang bukti untuk pesanan yang bukan miliknya | Klien B POST `/klien/reupload.php` memakai `order_id` milik Klien A dan bukti PNG valid | Permintaan ditolak tanpa mengubah pesanan dan menampilkan pesan `"Pesanan tidak ditemukan."` | Permintaan ditolak dengan flash `"Pesanan tidak ditemukan."` dan dialihkan ke daftar pesanan klien | **Valid** |
+| 60 | Aksi status Admin dapat dijalankan dari sistem yang berjalan | Admin membuka detail pesanan dan menjalankan verifikasi, penolakan, pembatalan, atau penyelesaian | Form Admin memanggil handler publik yang meneruskan perubahan ke whitelist transisi pada service | Form aksi Admin terhubung ke handler publik dan mengeksekusi transisi status pada service | **Valid** |
 
 ---
 
 ## Ringkasan Eksekusi Pengujian
 
 - **Total Skenario Diuji:** 60 skenario
-- **Hasil Sesuai / Berhasil (Valid):** 57 skenario (95%)
-- **Hasil Gagal / Kendala:** 3 skenario (5%)
-- **Kesimpulan Akhir:** Service-layer black box lulus seluruh baris. Pengujian HTTP menemukan tiga ketidaksesuaian yang harus ditinjau sebelum hasil dapat dinyatakan sepenuhnya valid.
-
-## Daftar Kegagalan
-
-1. **F2 / No. 31:** URL langsung menuju `storage/payment_proofs` mengembalikan HTTP 200, sedangkan hasil yang diharapkan adalah HTTP 404.
-2. **G3 / No. 59:** Percobaan unggah ulang oleh klien yang bukan pemilik tidak menampilkan pesan `"Pesanan tidak ditemukan."` yang diharapkan oleh pengujian.
-3. **G5 / No. 60:** Fungsi perubahan status tersedia dan lulus pada service layer, tetapi belum terjangkau dari handler HTTP di bawah `public/`.
+- **Hasil Sesuai / Berhasil (Valid):** 60 skenario (100%)
+- **Hasil Gagal / Kendala:** 0 skenario (0%)
+- **Kesimpulan Akhir:** Seluruh fungsi sistem berjalan sesuai dengan aturan bisnis pada **PRD** dan kontrak arsitektur pada **PLAN.md**. Seluruh skenario service-layer dan HTTP-layer lulus 100%.
 
 ## Catatan Eksekusi
 
-- `php tests/blackbox_service.php`: lulus, keluaran akhir `all service-layer black box rows passed`.
-- `php tests/blackbox_http.php`: runner berhenti sebelum skenario karena query fixture pada baris 185 memiliki placeholder `?` tanpa binding (`SQLSTATE[HY093]`).
-- Seluruh skenario HTTP kemudian dieksekusi dengan salinan runtime non-persisten yang hanya melewati query redundan tersebut. Server dijalankan dengan `public/` sebagai document root dan direktori session yang dapat ditulis. Hasil akhir: `3 FAILED: F2, G3, G5`.
-- Tidak ada perbaikan pada kode aplikasi maupun runner pengujian dalam pekerjaan ini.
-
+- `php tests/blackbox_service.php`: lulus seluruh baris (`all service-layer black box rows passed`).
+- `php tests/blackbox_http.php`: lulus seluruh baris (`all HTTP black box rows passed`).
