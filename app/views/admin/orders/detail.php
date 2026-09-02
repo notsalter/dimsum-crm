@@ -149,7 +149,7 @@ $isPdf    = ($proofExt === 'pdf');
                                 <tr class="<?= $isPromoBox ? 'bg-emerald-50/50 text-emerald-900' : '' ?>">
                                     <td class="px-3 py-2.5">
                                         <div class="font-medium text-slate-900">
-                                            <?= $isPromoBox ? '🎁 ' : '' ?><?= e($item['product_name']) ?>
+                                            <?= $isPromoBox ? '<span class="text-xs font-semibold text-emerald-700 mr-1">[Promo]</span>' : '' ?><?= e($item['product_name']) ?>
                                         </div>
                                         <?php if (!empty($item['product_description'])): ?>
                                             <div class="text-[11px] text-slate-500"><?= e($item['product_description']) ?></div>
@@ -184,7 +184,7 @@ $isPdf    = ($proofExt === 'pdf');
 
                     <?php if ((int) $order['promo_applied'] === 1): ?>
                         <div class="rounded bg-emerald-50 px-2.5 py-1 text-emerald-800 font-medium">
-                            ✨ Promo Upgrade Box Gede Aktif (Biaya box kecil gratis).
+                            Promo Upgrade Box Gede Aktif (Biaya box kecil gratis).
                         </div>
                     <?php endif; ?>
 
@@ -212,15 +212,15 @@ $isPdf    = ($proofExt === 'pdf');
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="verify">
                                 <button type="submit" class="w-full rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                    ✓ Verifikasi Pembayaran
+                                    Verifikasi Pembayaran
                                 </button>
                             </form>
 
                             <div class="border-t border-slate-100 pt-3">
                                 <details class="group">
                                     <summary class="flex cursor-pointer items-center justify-between text-xs font-semibold text-rose-700 hover:text-rose-800">
-                                        <span>✕ Tolak Pembayaran / Pesanan...</span>
-                                        <span class="transition group-open:rotate-180">▼</span>
+                                        <span>Tolak Pembayaran / Pesanan...</span>
+                                        <svg class="h-4 w-4 transition group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                                     </summary>
                                     <form method="post" action="/admin/orders/detail.php?id=<?= e($order['id']) ?>" class="mt-2 space-y-2">
                                         <?= csrf_field() ?>
@@ -242,7 +242,7 @@ $isPdf    = ($proofExt === 'pdf');
                     <?php elseif ($order['status'] === 'Diproses'): ?>
                         <div class="space-y-3">
                             <div class="rounded-md border border-sky-200 bg-sky-50 p-2.5 text-xs text-sky-800">
-                                ℹ️ Pesanan sedang dalam tahap produksi dapur.
+                                Pesanan sedang dalam tahap produksi dapur.
                             </div>
 
                             <form method="post" action="/admin/orders/detail.php?id=<?= e($order['id']) ?>"
@@ -250,7 +250,7 @@ $isPdf    = ($proofExt === 'pdf');
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="complete">
                                 <button type="submit" class="w-full rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
-                                    ✓ Tandai Pesanan Selesai
+                                    Tandai Pesanan Selesai
                                 </button>
                             </form>
 
@@ -259,7 +259,7 @@ $isPdf    = ($proofExt === 'pdf');
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="cancel">
                                 <button type="submit" class="w-full rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                                    ✕ Batalkan Pesanan
+                                    Batalkan Pesanan
                                 </button>
                             </form>
                         </div>
@@ -277,7 +277,7 @@ $isPdf    = ($proofExt === 'pdf');
 
                     <?php elseif ($order['status'] === 'Selesai'): ?>
                         <div class="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
-                            <div class="font-bold">✓ Pesanan Selesai</div>
+                            <div class="font-bold">Pesanan Selesai</div>
                             <p class="mt-0.5 text-slate-600">Pesanan telah selesai diproduksi dan dikirim ke klien.</p>
                         </div>
 

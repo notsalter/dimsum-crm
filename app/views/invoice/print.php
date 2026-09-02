@@ -165,7 +165,7 @@
                             </td>
                             <td class="px-3.5 py-2">
                                 <div class="font-semibold text-slate-900">
-                                    <?= $item['is_promo_box'] ? '🎁 ' : '' ?><?= e($item['product_name']) ?>
+                                    <?= $item['is_promo_box'] ? '<span class="text-[10px] font-bold text-emerald-700 mr-1">[Promo]</span>' : '' ?><?= e($item['product_name']) ?>
                                 </div>
                                 <?php if ($item['is_promo_box']): ?>
                                     <div class="text-[10px] text-emerald-700 font-medium">Gratis Upgrade Kemasan Promo Box Gede (&ge; Rp 150.000)</div>

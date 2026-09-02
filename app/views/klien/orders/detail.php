@@ -144,7 +144,7 @@ $isPdf      = ($proofExt === 'pdf');
                                 <tr class="<?= $isPromoBox ? 'bg-emerald-50/50 text-emerald-900' : '' ?>">
                                     <td class="px-3 py-2.5">
                                         <div class="font-medium text-slate-900">
-                                            <?= $isPromoBox ? '🎁 ' : '' ?><?= e($item['product_name']) ?>
+                                            <?= $isPromoBox ? '<span class="text-xs font-semibold text-emerald-700 mr-1">[Promo]</span>' : '' ?><?= e($item['product_name']) ?>
                                         </div>
                                         <?php if (!empty($item['product_description'])): ?>
                                             <div class="text-[11px] text-slate-500"><?= e($item['product_description']) ?></div>
@@ -179,7 +179,7 @@ $isPdf      = ($proofExt === 'pdf');
 
                     <?php if ((int) $order['promo_applied'] === 1): ?>
                         <div class="rounded bg-emerald-50 px-2.5 py-1 text-emerald-800 font-medium">
-                            ✨ Promo Upgrade Box Gede Aktif (Biaya box kecil gratis).
+                            Promo Upgrade Box Gede Aktif (Biaya box kecil gratis).
                         </div>
                     <?php endif; ?>
 

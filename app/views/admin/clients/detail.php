@@ -54,8 +54,8 @@ $tierClass = $tierBadges[$client['tier_label']] ?? $tierBadges['Bronze'];
     <!-- At-Risk Banner (PRD §9.2 & §8.6) -->
     <?php if (!empty($client['is_at_risk'])): ?>
         <div class="mt-4 rounded-md border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
-            <div class="flex items-start gap-2">
-                <span class="text-lg">⚠️</span>
+            <div class="flex items-start gap-2.5">
+                <svg class="h-5 w-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                 <div>
                     <span class="font-bold">Akun Berisiko (At-Risk Trigger PRD §9.2):</span>
                     Klien memiliki frekuensi repeat order tinggi (<?= e($client['frequency_count']) ?> order selesai), namun sudah <?= e($client['recency_days']) ?> hari tidak melakukan pemesanan (Recency skor <?= e($client['rfm_score'][0]) ?> ≤ 2).
@@ -92,7 +92,8 @@ $tierClass = $tierBadges[$client['tier_label']] ?? $tierBadges['Bronze'];
                         <a href="<?= e(wa_link($client['phone'])) ?>" target="_blank" rel="noopener noreferrer"
                            class="inline-flex items-center gap-1 rounded bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-200"
                            title="Buka chat WhatsApp">
-                            <span>💬 Chat WA</span>
+                            <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                            <span>Chat WA</span>
                         </a>
                     <?php endif; ?>
                 </dd>
@@ -161,12 +162,13 @@ $tierClass = $tierBadges[$client['tier_label']] ?? $tierBadges['Bronze'];
                 <div class="rounded-md border border-emerald-200 bg-emerald-50/70 p-3 text-xs">
                     <div class="flex items-center justify-between">
                         <label for="waMessageText" class="font-semibold text-emerald-900 flex items-center gap-1.5 cursor-pointer">
-                            <span>📱</span> Pesan WhatsApp (Dapat Diedit)
+                            <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                            <span>Pesan WhatsApp (Dapat Diedit)</span>
                         </label>
                         <a id="waDirectBtn" href="#" target="_blank" rel="noopener noreferrer"
                            class="inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition"
                            title="Buka WhatsApp dengan pesan di bawah ini">
-                            <span>Buka WA</span> &rarr;
+                            <span>Buka WA</span>
                         </a>
                     </div>
                     

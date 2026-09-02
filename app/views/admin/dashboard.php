@@ -179,14 +179,15 @@ if (!empty($lastCalculatedAt)) {
                                 <?php $followUpMsg = wa_templates($client['name'], $client['business_name'])['follow_up']; ?>
                                 <a href="<?= e(wa_link($client['phone'], $followUpMsg)) ?>"
                                    target="_blank" rel="noopener noreferrer"
-                                   class="inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
+                                   class="inline-flex items-center gap-1.5 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
                                    title="Buka WhatsApp dengan pesan follow-up">
-                                    <span>💬 Chat WA</span>
+                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                                    <span>Chat WA</span>
                                 </a>
                             <?php endif; ?>
                             <a href="/admin/clients/detail.php?id=<?= e($client['id']) ?>"
                                class="inline-block rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900">
-                                Profil 360 &rarr;
+                                Profil 360
                             </a>
                         </td>
                     </tr>
