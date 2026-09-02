@@ -30,6 +30,9 @@ try {
         @unlink(__DIR__ . '/../../storage/payment_proofs/' . $proof);
     }
     flash($ex->getMessage(), 'error');
+    if ($ex->getMessage() === 'Pesanan tidak ditemukan.') {
+        redirect('/klien/orders/');
+    }
 }
 
 redirect('/klien/orders/detail.php?id=' . $orderId);

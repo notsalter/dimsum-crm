@@ -9,7 +9,7 @@ require_once __DIR__ . '/../app/config/config.php';
 require_once __DIR__ . '/../app/lib/db.php';
 require_once __DIR__ . '/../app/services/rfm.php';
 
-const BBX_BASE = 'http://127.0.0.1:8099';
+define('BBX_BASE', getenv('BBX_BASE') ?: 'http://dimsum-crm.test');
 
 $db = db();
 $failures = [];
@@ -182,7 +182,6 @@ $bigFile = tmpfile_bytes('bbx_big.png', $pngBytes . str_repeat('A', 2 * 1024 * 1
 
 $siomayId = (int) $db->query("SELECT id FROM products WHERE name = 'Siomay' LIMIT 1")->fetchColumn();
 $lumpiaId = (int) $db->query("SELECT id FROM products WHERE name = 'Lumpia' LIMIT 1")->fetchColumn();
-$boxId    = (int) $db->query('SELECT id FROM products WHERE name = ? LIMIT 1')->fetchColumn();
 
 $stmt = $db->prepare('SELECT id FROM products WHERE name = ? LIMIT 1');
 $stmt->execute([LARGE_BOX_PRODUCT_NAME]);
@@ -609,9 +608,19 @@ try {
     $adminDetail = req('admin', 'GET', '/admin/orders/detail.php?id=' . $orderId);
     $hasVerifyForm = preg_match('/<form[^>]*>/i', $adminDetail['body']) === 1;
     $publicCalls = [];
+    $publicDir = realpath(__DIR__ . '/../public');
     foreach (['verify_order', 'reject_order', 'cancel_order', 'complete_order', 'transition_order'] as $fn) {
-        $hits = shell_exec('grep -rl "' . $fn . '(" ' . escapeshellarg(__DIR__ . '/../public') . ' 2>/dev/null');
-        if (trim((string) $hits) !== '') {
+        $found = false;
+        $rdi = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($publicDir));
+        foreach ($rdi as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php') {
+                if (str_contains(file_get_contents($file->getPathname()), $fn . '(')) {
+                    $found = true;
+                    break;
+                }
+            }
+        }
+        if ($found) {
             $publicCalls[] = $fn;
         }
     }
