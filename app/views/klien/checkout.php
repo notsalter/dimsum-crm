@@ -58,7 +58,7 @@ $isAdminEntry = $isAdminEntry ?? false;
                 <!-- Mode 2: New Client Registration -->
                 <div id="section_new_client" class="mt-4 hidden space-y-3">
                     <div class="rounded-md border border-amber-200 bg-amber-50/70 p-2.5 text-xs text-amber-800">
-                        ℹ️ Akun klien baru akan otomatis dibuatkan. Pelanggan nantinya dapat mengklaim & mengaktifkan akun mereka di halaman pendaftaran web menggunakan email yang dicantumkan.
+                        Akun klien baru akan otomatis dibuatkan. Pelanggan nantinya dapat mengklaim & mengaktifkan akun mereka di halaman pendaftaran web menggunakan email yang dicantumkan.
                     </div>
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
@@ -164,7 +164,7 @@ $isAdminEntry = $isAdminEntry ?? false;
                         <span id="review-box-fee" class="font-medium text-slate-900">Rp 0</span>
                     </div>
                     <div id="review-promo-banner" class="hidden rounded bg-emerald-100 p-2 text-emerald-800">
-                        ✨ <strong>Promo Aktif:</strong> Upgrade gratis 1 Box Gede (Rp 0) & Bebas biaya box kecil.
+                        <strong class="font-semibold">Promo Aktif:</strong> Upgrade gratis 1 Box Gede (Rp 0) & Bebas biaya box kecil.
                     </div>
                     <div class="flex justify-between border-t border-slate-200 pt-2 text-sm font-bold text-slate-900">
                         <span>Total Tagihan (Total Pcs: <span id="review-total-pcs">0</span> pcs):</span>
@@ -404,7 +404,7 @@ $isAdminEntry = $isAdminEntry ?? false;
                     </div>
 
                     <div id="summary-promo-tag" class="hidden rounded bg-emerald-50 p-2 text-emerald-800">
-                        🎉 <strong>Promo Aktif!</strong> Gratis upgrade 1 Box Gede (Rp 0) & Biaya box kecil bebas.
+                        <strong class="font-semibold">Promo Aktif:</strong> Gratis upgrade 1 Box Gede (Rp 0) & Biaya box kecil bebas.
                     </div>
 
                     <div class="flex items-baseline justify-between border-t border-slate-200 pt-3 text-base font-bold text-slate-900">
@@ -463,9 +463,9 @@ document.addEventListener('DOMContentLoaded', () => {
             opt.value = item.date;
             if (item.is_full) {
                 opt.disabled = !isAdminEntry;
-                opt.textContent = `${item.formatted_date} — Penuh (0 pcs)`;
+                opt.textContent = `${item.formatted_date}: Penuh (0 pcs)`;
             } else {
-                opt.textContent = `${item.formatted_date} — Tersisa ${item.remaining} pcs`;
+                opt.textContent = `${item.formatted_date}: Tersisa ${item.remaining} pcs`;
             }
             if (item.date === currentSelected && (!item.is_full || isAdminEntry)) {
                 opt.selected = true;
@@ -561,7 +561,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Update Promo Tracker
             if (currentQuote.promo_applied) {
                 document.getElementById('promo-tracker').className = 'mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900';
-                document.getElementById('promo-text').innerHTML = '🎉 <strong>Promo Aktif!</strong> Subtotal BYOB mencapai ' + formatRupiah(byobSubtotal) + '. Biaya box kecil bebas dan Anda mendapatkan 1 Box Gede Gratis (Rp 0,00)!';
+                document.getElementById('promo-text').innerHTML = '<strong class="font-semibold">Promo Aktif:</strong> Subtotal BYOB mencapai ' + formatRupiah(byobSubtotal) + '. Biaya box kecil bebas dan Anda mendapatkan 1 Box Gede Gratis (Rp 0,00)!';
                 document.getElementById('summary-promo-tag').classList.remove('hidden');
             } else {
                 document.getElementById('promo-tracker').className = 'mt-4 rounded-lg border border-indigo-100 bg-indigo-50/50 p-3 text-xs';
@@ -581,7 +581,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     // Promo Free Box line item (PRD §3.3)
                     itemsHtml += `
                         <div class="flex items-center justify-between py-2 text-emerald-700 font-medium">
-                            <span>🎁 Promo Upgrade Box Gede (x1)</span>
+                            <span>[Promo] Upgrade Box Gede (x1)</span>
                             <span>Rp 0</span>
                         </div>`;
                 } else {
@@ -625,15 +625,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (dateInfo.is_full || dateInfo.remaining <= 0) {
             dateStatusBox.className = 'rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800';
-            dateStatusText.textContent = `❌ Tanggal ${dateInfo.formatted_date} telah PENUH (0 pcs tersisa).`;
+            dateStatusText.textContent = `Tanggal ${dateInfo.formatted_date} telah PENUH (0 pcs tersisa).`;
             suggestAlternative(reqPcs, selectedDate);
         } else if (reqPcs > dateInfo.remaining) {
             dateStatusBox.className = 'rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800';
-            dateStatusText.textContent = `⚠️ Kapasitas tidak mencukupi: Pesanan Anda ${reqPcs} pcs, tersisa ${dateInfo.remaining} pcs pada tanggal ini.`;
+            dateStatusText.textContent = `Kapasitas tidak mencukupi: Pesanan Anda ${reqPcs} pcs, tersisa ${dateInfo.remaining} pcs pada tanggal ini.`;
             suggestAlternative(reqPcs, selectedDate);
         } else {
             dateStatusBox.className = 'rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800';
-            dateStatusText.textContent = `✅ Kuota tersedia: ${dateInfo.remaining} pcs tersisa untuk tanggal ${dateInfo.formatted_date}.`;
+            dateStatusText.textContent = `Kuota tersedia: ${dateInfo.remaining} pcs tersisa untuk tanggal ${dateInfo.formatted_date}.`;
             dateAltSuggestion.textContent = '';
         }
     }
@@ -642,7 +642,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Find nearest available date that has enough capacity (PRD §8.2)
         const alt = capacityData.find(d => d.date > currentDate && !d.is_full && (requiredPcs === 0 || d.remaining >= requiredPcs));
         if (alt) {
-            dateAltSuggestion.innerHTML = `💡 <em>Saran tanggal terdekat yang tersedia:</em> <strong>${alt.formatted_date}</strong> (tersisa ${alt.remaining} pcs).`;
+            dateAltSuggestion.innerHTML = `<em>Saran tanggal terdekat yang tersedia:</em> <strong>${alt.formatted_date}</strong> (tersisa ${alt.remaining} pcs).`;
         } else {
             dateAltSuggestion.textContent = '';
         }
@@ -719,7 +719,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (item.product_id === null) {
                 tableRows += `
                     <tr class="bg-emerald-50/50 font-medium text-emerald-800">
-                        <td class="px-3 py-2">🎁 Promo Upgrade Box Gede</td>
+                        <td class="px-3 py-2">[Promo] Upgrade Box Gede</td>
                         <td class="px-3 py-2 text-center">1 unit</td>
                         <td class="px-3 py-2 text-right">Rp 0</td>
                     </tr>`;

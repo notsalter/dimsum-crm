@@ -2,7 +2,7 @@
 <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-12">
     <div class="max-w-3xl">
         <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">
-            🥟 Katering Dimsum Halal & Higienis untuk Korporat & Acara Kantor
+            Katering Dimsum Halal & Higienis untuk Korporat & Acara Kantor
         </span>
         <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Katering Dimsum Premium untuk Acara & Kantor Anda
@@ -13,7 +13,7 @@
 
         <div class="mt-6 flex flex-wrap items-center gap-3">
             <a href="<?= e($orderUrl) ?>" class="rounded-md bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2">
-                <?= e($orderLabel) ?> &rarr;
+                <?= e($orderLabel) ?>
             </a>
             <?php if (!auth_check()): ?>
                 <a href="/register.php" class="rounded-md border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
@@ -21,21 +21,21 @@
                 </a>
             <?php endif; ?>
             <a href="#paket-katering" class="rounded-md px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900">
-                Lihat Menu & Harga &darr;
+                Lihat Menu & Harga
             </a>
         </div>
 
         <div class="mt-8 grid grid-cols-2 gap-4 border-t border-slate-100 pt-6 text-xs text-slate-600 sm:grid-cols-3">
             <div class="flex items-center gap-2">
-                <span class="text-base">✨</span>
+                <svg class="h-4 w-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                 <span>Bahan Segar Setiap Hari</span>
             </div>
             <div class="flex items-center gap-2">
-                <span class="text-base">🚚</span>
+                <svg class="h-4 w-4 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8 17a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4zm-12-8h8l3 4v4h-2m-9 0H4a1 1 0 01-1-1V5a1 1 0 011-1h9v9H6z"/></svg>
                 <span>Kurir Toko & GoSend</span>
             </div>
             <div class="flex items-center gap-2">
-                <span class="text-base">🧾</span>
+                <svg class="h-4 w-4 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                 <span>Faktur & Invoice Resmi</span>
             </div>
         </div>
@@ -55,7 +55,7 @@
             </p>
         </div>
         <a href="<?= e($orderUrl) ?>" class="whitespace-nowrap rounded-md bg-emerald-800 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
-            Klaim Promo &rarr;
+            Klaim Promo
         </a>
     </div>
 </div>
@@ -83,19 +83,22 @@
                 </p>
                 <ul class="mt-4 space-y-2 text-xs text-slate-600">
                     <li class="flex items-center gap-2">
-                        <span class="text-emerald-600 font-bold">✓</span> 4 Dimsum Steam (Siomay/Hakau/Fenkau/Isitmey)
+                        <svg class="h-3.5 w-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span>4 Dimsum Steam (Siomay/Hakau/Fenkau/Isitmey)</span>
                     </li>
                     <li class="flex items-center gap-2">
-                        <span class="text-emerald-600 font-bold">✓</span> 1 Lumpia Goreng Kulit Tahu Crispy
+                        <svg class="h-3.5 w-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span>1 Lumpia Goreng Kulit Tahu Crispy</span>
                     </li>
                     <li class="flex items-center gap-2">
-                        <span class="text-emerald-600 font-bold">✓</span> Saus Sambal & Kemasan Individual
+                        <svg class="h-3.5 w-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span>Saus Sambal & Kemasan Individual</span>
                     </li>
                 </ul>
             </div>
             <div class="mt-6 border-t border-slate-100 pt-4">
                 <a href="<?= e($orderUrl) ?>" class="block w-full rounded-md border border-slate-300 bg-white py-2 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                    Pesan Kotak Pax &rarr;
+                    Pesan Kotak Pax
                 </a>
             </div>
         </div>
@@ -115,19 +118,22 @@
                 </p>
                 <ul class="mt-4 space-y-2 text-xs text-slate-600">
                     <li class="flex items-center gap-2">
-                        <span class="text-emerald-600 font-bold">✓</span> 40 Dimsum Steam Aneka Varian Favorit
+                        <svg class="h-3.5 w-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span>40 Dimsum Steam Aneka Varian Favorit</span>
                     </li>
                     <li class="flex items-center gap-2">
-                        <span class="text-emerald-600 font-bold">✓</span> 5 Lumpia Goreng Spesial
+                        <svg class="h-3.5 w-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span>5 Lumpia Goreng Spesial</span>
                     </li>
                     <li class="flex items-center gap-2">
-                        <span class="text-emerald-600 font-bold">✓</span> Termasuk Piring Platter & Saus Melimpah
+                        <svg class="h-3.5 w-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span>Termasuk Piring Platter & Saus Melimpah</span>
                     </li>
                 </ul>
             </div>
             <div class="mt-6 border-t border-slate-100 pt-4">
                 <a href="<?= e($orderUrl) ?>" class="block w-full rounded-md bg-slate-900 py-2 text-center text-sm font-semibold text-white hover:bg-slate-800">
-                    Pesan Kotak Gede &rarr;
+                    Pesan Kotak Gede
                 </a>
             </div>
         </div>
@@ -173,7 +179,7 @@
 
     <div class="mt-6 flex justify-end">
         <a href="<?= e($orderUrl) ?>" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 hover:underline">
-            Coba Konfigurator BYOB Langsung &rarr;
+            Coba Konfigurator BYOB Langsung
         </a>
     </div>
 </div>
@@ -187,21 +193,27 @@
 
     <div class="mt-6 grid gap-6 sm:grid-cols-3">
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="text-2xl">📊</div>
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-800">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
             <h3 class="mt-3 font-semibold text-slate-900">Kapasitas Harian Terkontrol</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
                 Kapasitas produksi harian 300 pcs dipantau ketat secara sistematis. Pesanan Anda dijamin dimasak segar dan tiba tepat waktu.
             </p>
         </div>
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="text-2xl">📑</div>
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-800">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
             <h3 class="mt-3 font-semibold text-slate-900">Faktur & Invoice Standar Instansi</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
                 Setiap pesanan dilengkapi faktur pembelian resmi yang dapat dicetak langsung satu halaman untuk kemudahan verifikasi dan reimbursement.
             </p>
         </div>
         <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="text-2xl">⭐</div>
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+            </div>
             <h3 class="mt-3 font-semibold text-slate-900">Loyalty Tier & Prioritas Layanan</h3>
             <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
                 Klien korporat setia mendapatkan apresiasi loyalty tier (Gold & Silver) dengan prioritas konfirmasi dan slot pengiriman khusus.
@@ -219,7 +231,7 @@
     <div class="mt-6 flex flex-wrap justify-center gap-3">
         <?php if (auth_check()): ?>
             <a href="<?= auth_is_admin() ? '/admin/' : '/klien/checkout.php' ?>" class="rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100">
-                <?= auth_is_admin() ? 'Buka Dashboard Admin' : 'Mulai Pesan Sekarang' ?> &rarr;
+                <?= auth_is_admin() ? 'Buka Dashboard Admin' : 'Mulai Pesan Sekarang' ?>
             </a>
         <?php else: ?>
             <a href="/register.php" class="rounded-md bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100">

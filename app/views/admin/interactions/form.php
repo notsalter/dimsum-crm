@@ -30,12 +30,13 @@
         <div id="waBox" class="hidden rounded-md border border-emerald-200 bg-emerald-50/70 p-3 text-xs">
             <div class="flex items-center justify-between">
                 <label for="waMessageText" class="font-semibold text-emerald-900 flex items-center gap-1.5 cursor-pointer">
-                    <span>📱</span> Pesan WhatsApp (Dapat Diedit)
+                    <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    <span>Pesan WhatsApp (Dapat Diedit)</span>
                 </label>
                 <a id="waDirectBtn" href="#" target="_blank" rel="noopener noreferrer"
                    class="inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition"
                    title="Buka WhatsApp dengan pesan di bawah ini">
-                    <span>Buka WA</span> &rarr;
+                    <span>Buka WA</span>
                 </a>
             </div>
 

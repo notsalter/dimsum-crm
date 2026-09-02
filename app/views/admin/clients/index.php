@@ -13,7 +13,8 @@ $tierBadges = [
     </div>
     <div>
         <a href="/admin/interactions/create.php" class="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white hover:bg-slate-800 shadow-sm">
-            <span>💬</span> Catat Interaksi Klien
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <span>Catat Interaksi Klien</span>
         </a>
     </div>
 </div>
@@ -43,7 +44,7 @@ $tierBadges = [
             <label for="is_at_risk" class="block text-xs font-medium text-slate-600">Status At-Risk</label>
             <select id="is_at_risk" name="is_at_risk" class="mt-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-500 focus:outline-none">
                 <option value="">Semua Akun</option>
-                <option value="1" <?= $filters['is_at_risk'] === '1' ? 'selected' : '' ?>>⚠️ Hanya At-Risk (Churn)</option>
+                <option value="1" <?= $filters['is_at_risk'] === '1' ? 'selected' : '' ?>>Hanya At-Risk (Churn)</option>
                 <option value="0" <?= $filters['is_at_risk'] === '0' ? 'selected' : '' ?>>Aktif / Aman</option>
             </select>
         </div>
@@ -102,8 +103,8 @@ $tierBadges = [
                             PIC: <span class="font-medium text-slate-700"><?= e($c['name']) ?></span>
                         </div>
                         <?php if (!empty($c['company_address'])): ?>
-                            <div class="mt-0.5 text-[11px] text-slate-400 truncate max-w-xs" title="<?= e($c['company_address']) ?>">
-                                📍 <?= e($c['company_address']) ?>
+                            <div class="mt-0.5 text-xs text-slate-500 truncate max-w-xs" title="<?= e($c['company_address']) ?>">
+                                <span class="text-slate-400">Alamat:</span> <?= e($c['company_address']) ?>
                             </div>
                         <?php endif; ?>
                     </td>
@@ -116,7 +117,8 @@ $tierBadges = [
                                    target="_blank" rel="noopener noreferrer"
                                    class="inline-flex items-center gap-1 rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
                                    title="Buka WhatsApp">
-                                    <span>💬 WA</span>
+                                    <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                                    <span>WA</span>
                                 </a>
                             <?php endif; ?>
                         </div>
@@ -128,7 +130,7 @@ $tierBadges = [
                             </span>
                             <?php if (!empty($c['is_at_risk'])): ?>
                                 <span class="inline-block rounded border border-rose-300 bg-rose-50 px-1.5 py-0.5 text-[11px] font-bold text-rose-700" title="At-Risk Client: Tidak ada pesanan > 60 hari">
-                                    ⚠️ At-Risk
+                                    At-Risk
                                 </span>
                             <?php endif; ?>
                         </div>
