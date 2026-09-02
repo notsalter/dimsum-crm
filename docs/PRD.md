@@ -76,12 +76,32 @@ Without a server-rendering component library, the BYOB pricing rules (§3.3) exi
 
 ### 3.2 Catalog Items
 
+#### Pre-configured Bundles
+
 | Product | Composition | Pieces | Price |
 |---|---|---|---|
 | Kotak Pax Isi Lengkap | 4 Steam + 1 Lumpia + 1 Box | 5 | IDR 22,000 |
 | Kotak Gede (Platter) | 40 Steam + 5 Lumpia | 45 | IDR 185,000 |
 
 Kotak Gede is a standalone catalog item, orderable at any time without cart subtotal restriction. It is the natural unit for event catering, where headcount rather than piece count drives the order.
+
+#### BYOB Components (Per-piece Items)
+
+Orderable units used in the Build Your Own Bundle (BYOB) configurator:
+
+| Product | Category | Pieces | Unit Price | Customizable |
+|---|---|---|---|---|
+| Siomay | Steam | 1 | IDR 4,000 | Yes (`is_customizable = 1`) |
+| Hakau | Steam | 1 | IDR 4,000 | Yes (`is_customizable = 1`) |
+| Fenkau | Steam | 1 | IDR 4,000 | Yes (`is_customizable = 1`) |
+| Isitmey | Steam | 1 | IDR 4,000 | Yes (`is_customizable = 1`) |
+| Lumpia | Fried | 1 | IDR 5,000 | Yes (`is_customizable = 1`) |
+
+#### Packaging Items
+
+| Product | Purpose | Pieces | Price |
+|---|---|---|---|
+| Kotak Besar (Promo) | Promotional packaging upgrade (food subtotal ≥ IDR 150,000) | 0 | IDR 0 |
 
 ### 3.3 Build Your Own Bundle (BYOB)
 

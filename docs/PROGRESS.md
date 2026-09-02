@@ -31,7 +31,9 @@
 D1, D2 — see docs/PLAN.md §4.
 
 ## Deviations from PRD
-(PRD ref | PRD says | code does | why)
+| PRD ref | PRD says | code does | why |
+|---|---|---|---|
+| PRD §4 / §8.4 | Komitmen kuota saat pemesanan | Kuota baru dikomit saat verifikasi admin (D1) | Mencegah penahanan kuota palsu (*holding attack*) oleh pesanan pending tanpa bukti bayar valid; dimitigasi via kolom Pending Pcs di admin capacity |
 
 ## Blockers
 See docs/PLAN.md §7.
@@ -43,10 +45,9 @@ price 0.00 with pcs_per_unit 0 so packaging never counts toward capacity. The
 name is the lookup key, held in config.php as LARGE_BOX_PRODUCT_NAME — renaming
 that product through the admin CRUD breaks order creation for promo carts.
 
-STILL OWED: amend PRD §3.2 to list these rows, so the document matches what the
-system sells. §3.1 already gives the prices and names, and §3.3 already requires
-per-piece steam and lumpia, so nothing here was invented — but §3.2 is the
-catalog table an examiner will read.
+RESOLVED in PRD §3.2 amendment — catalog tables in PRD §3.2 now explicitly list
+the five BYOB component rows and the promo packaging line item, completely matching
+what the system sells and seeds in db/seed.sql. All blockers resolved.
 
 ## Handoff
 All 20 implementation slices (S1 through S20) tested and verified.
