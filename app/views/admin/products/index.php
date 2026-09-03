@@ -10,6 +10,7 @@
     <table class="w-full text-sm">
         <thead class="border-b border-slate-200 bg-slate-50 text-left text-slate-600">
             <tr>
+                <th class="px-4 py-3 font-medium w-16">Foto</th>
                 <th class="px-4 py-3 font-medium">Produk</th>
                 <th class="px-4 py-3 text-right font-medium">Harga</th>
                 <th class="px-4 py-3 text-right font-medium">Pcs / unit</th>
@@ -20,12 +21,22 @@
         <tbody>
             <?php if ($products === []): ?>
                 <tr>
-                    <td colspan="5" class="px-4 py-8 text-center text-slate-500">Belum ada produk.</td>
+                    <td colspan="6" class="px-4 py-8 text-center text-slate-500">Belum ada produk.</td>
                 </tr>
             <?php endif; ?>
 
             <?php foreach ($products as $product): ?>
                 <tr class="border-b border-slate-100 last:border-0">
+                    <td class="px-4 py-3">
+                        <?php if (!empty($product['image'])): ?>
+                            <img src="/assets/img/products/<?= e($product['image']) ?>" alt="<?= e($product['name']) ?>"
+                                 class="h-10 w-10 rounded-md object-cover border border-slate-200" loading="lazy">
+                        <?php else: ?>
+                            <div class="flex h-10 w-10 items-center justify-center rounded-md border border-dashed border-slate-200 bg-slate-50 text-[11px] text-slate-400">
+                                -
+                            </div>
+                        <?php endif; ?>
+                    </td>
                     <td class="px-4 py-3">
                         <div class="font-medium text-slate-900"><?= e($product['name']) ?></div>
                         <?php if ($product['description'] !== null && $product['description'] !== ''): ?>

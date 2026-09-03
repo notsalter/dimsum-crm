@@ -8,6 +8,17 @@ require_once __DIR__ . '/../app/services/products.php';
 
 $db = db();
 
+$allProducts = products_all($db);
+$paxProduct  = null;
+$gedeProduct = null;
+foreach ($allProducts as $p) {
+    if ($p['name'] === 'Kotak Pax Isi Lengkap') {
+        $paxProduct = $p;
+    } elseif ($p['name'] === 'Kotak Gede (Platter)') {
+        $gedeProduct = $p;
+    }
+}
+
 if (auth_check()) {
     $orderUrl   = auth_is_admin() ? '/admin/orders/create.php' : '/klien/checkout.php';
     $orderLabel = auth_is_admin() ? 'Catat Pesanan Walk-in' : 'Mulai Pesan Katering (BYOB)';
