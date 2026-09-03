@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../../app/lib/csrf.php';
 require_once __DIR__ . '/../../../app/lib/flash.php';
 require_once __DIR__ . '/../../../app/lib/helpers.php';
 require_once __DIR__ . '/../../../app/lib/validate.php';
+require_once __DIR__ . '/../../../app/lib/upload.php';
 require_once __DIR__ . '/../../../app/services/products.php';
 
 $db = db();
@@ -21,15 +22,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('/admin/products/');
     }
 
+    $currentImage = $product['image'] ?? null;
+    $deleteImage  = isset($_POST['delete_image']) && $_POST['delete_image'] === '1';
+    $hasNewUpload = isset($_FILES['image']) && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+
     $input = [
         'name'            => post_string('name'),
         'description'     => post_string('description'),
         'price'           => post_string('price'),
         'pcs_per_unit'    => post_string('pcs_per_unit'),
         'is_customizable' => isset($_POST['is_customizable']) ? '1' : '0',
+        'image'           => $currentImage,
     ];
 
     $errors = [];
+    $newUploadedImage = null;
+
+    if ($hasNewUpload) {
+        try {
+            $newUploadedImage = upload_product_image($_FILES['image']);
+            $input['image'] = $newUploadedImage;
+        } catch (InvalidArgumentException | RuntimeException $ex) {
+            $errors[] = $ex->getMessage();
+        }
+    } elseif ($deleteImage) {
+        $input['image'] = null;
+    }
 
     if (!v_required($input['name'])) {
         $errors[] = 'Nama produk wajib diisi.';
@@ -49,8 +67,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($errors === []) {
         product_update($db, $id, $input);
+
+        // Clean up old image if replaced or deleted
+        if ($hasNewUpload && $currentImage !== null && $currentImage !== $newUploadedImage) {
+            delete_product_image($currentImage);
+        } elseif ($deleteImage && $currentImage !== null) {
+            delete_product_image($currentImage);
+        }
+
         flash('Produk "' . $input['name'] . '" disimpan.');
         redirect('/admin/products/');
+    }
+
+    // Clean up newly uploaded file if other validations failed
+    if ($newUploadedImage !== null) {
+        delete_product_image($newUploadedImage);
+        $input['image'] = $currentImage;
     }
 
     flash_old($input);

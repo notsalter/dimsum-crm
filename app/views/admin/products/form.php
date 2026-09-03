@@ -8,7 +8,7 @@ $isCustomizable = old('is_customizable', (string) ($product['is_customizable'] ?
 <div class="mx-auto max-w-lg">
     <h1 class="text-2xl font-semibold tracking-tight"><?= e($heading) ?></h1>
 
-    <form method="post" action="<?= e($action) ?>" class="mt-6 space-y-4 rounded-lg border border-slate-200 bg-white p-6">
+    <form method="post" action="<?= e($action) ?>" enctype="multipart/form-data" class="mt-6 space-y-4 rounded-lg border border-slate-200 bg-white p-6">
         <?= csrf_field() ?>
         <?php if ($product !== null): ?>
             <input type="hidden" name="id" value="<?= e($product['id']) ?>">
@@ -26,6 +26,29 @@ $isCustomizable = old('is_customizable', (string) ($product['is_customizable'] ?
             </label>
             <textarea id="description" name="description" rows="2"
                       class="<?= $inputClass ?>"><?= e(old('description', $product['description'] ?? '')) ?></textarea>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-slate-700">Foto produk</label>
+            <?php if (!empty($product['image'])): ?>
+                <div class="mt-2 flex items-center gap-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                    <img src="/assets/img/products/<?= e($product['image']) ?>" alt="<?= e($product['name']) ?>"
+                         class="h-20 w-20 rounded-md object-cover border border-slate-300">
+                    <div class="space-y-1 text-xs">
+                        <div class="font-medium text-slate-800"><?= e($product['image']) ?></div>
+                        <label class="inline-flex items-center gap-2 text-rose-700 cursor-pointer pt-1">
+                            <input type="checkbox" name="delete_image" value="1" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                            <span>Hapus foto saat ini</span>
+                        </label>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <div class="mt-2">
+                <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp"
+                       class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-slate-800 hover:file:bg-slate-200 cursor-pointer">
+                <p class="mt-1 text-[11px] text-slate-500">Format: JPG, PNG, atau WebP. Maksimal 2 MB. <?= !empty($product['image']) ? 'Pilih file baru untuk mengganti.' : '' ?></p>
+            </div>
         </div>
 
         <div class="grid grid-cols-2 gap-4">

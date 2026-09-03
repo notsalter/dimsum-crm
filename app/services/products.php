@@ -2,7 +2,7 @@
 
 require_once __DIR__ . '/../lib/db.php';
 
-const PRODUCT_COLUMNS = 'id, name, description, price, pcs_per_unit, is_customizable';
+const PRODUCT_COLUMNS = 'id, name, description, price, pcs_per_unit, is_customizable, image';
 
 function products_count(PDO $db): int
 {
@@ -46,8 +46,8 @@ function product_find(PDO $db, int $id): ?array
 function product_create(PDO $db, array $data): int
 {
     $stmt = $db->prepare(
-        'INSERT INTO products (name, description, price, pcs_per_unit, is_customizable)
-         VALUES (:name, :description, :price, :pcs_per_unit, :is_customizable)'
+        'INSERT INTO products (name, description, price, pcs_per_unit, is_customizable, image)
+         VALUES (:name, :description, :price, :pcs_per_unit, :is_customizable, :image)'
     );
     $stmt->execute(product_params($data));
 
@@ -62,7 +62,8 @@ function product_update(PDO $db, int $id, array $data): void
              description = :description,
              price = :price,
              pcs_per_unit = :pcs_per_unit,
-             is_customizable = :is_customizable
+             is_customizable = :is_customizable,
+             image = :image
          WHERE id = :id'
     );
     $stmt->execute(product_params($data) + ['id' => $id]);
@@ -73,8 +74,14 @@ function product_update(PDO $db, int $id, array $data): void
 // than the row being removed and the order line orphaned.
 function product_delete(PDO $db, int $id): void
 {
+    $product = product_find($db, $id);
     $stmt = $db->prepare('DELETE FROM products WHERE id = ?');
     $stmt->execute([$id]);
+
+    if ($product !== null && !empty($product['image'])) {
+        require_once __DIR__ . '/../lib/upload.php';
+        delete_product_image($product['image']);
+    }
 }
 
 function product_params(array $data): array
@@ -89,5 +96,7 @@ function product_params(array $data): array
         'price'           => $data['price'],
         'pcs_per_unit'    => (int) $data['pcs_per_unit'],
         'is_customizable' => (int) $data['is_customizable'],
+        'image'           => !empty($data['image']) ? $data['image'] : null,
     ];
 }
+

@@ -70,11 +70,16 @@
         <p class="mt-2 text-sm text-slate-600">Solusi praktis dan ekonomis untuk konsumsi rapat hingga perayaan kantor.</p>
     </div>
 
+<?php
+$paxImg = !empty($paxProduct['image']) ? '/assets/img/products/' . $paxProduct['image'] : '/assets/img/paket-kotak-pax.jpg';
+$gedeImg = !empty($gedeProduct['image']) ? '/assets/img/products/' . $gedeProduct['image'] : '/assets/img/paket-kotak-gede.jpg';
+?>
+
     <div class="mt-6 grid gap-6 sm:grid-cols-2">
         <!-- Kotak Pax -->
         <div class="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm hover:border-slate-300">
             <div class="h-52 w-full overflow-hidden bg-slate-100">
-                <img src="/assets/img/paket-kotak-pax.jpg" alt="Kotak Pax Isi Lengkap Dimsum Jakarta" class="h-full w-full object-cover transition duration-300 hover:scale-105" loading="lazy">
+                <img src="<?= e($paxImg) ?>" alt="Kotak Pax Isi Lengkap Dimsum Jakarta" class="h-full w-full object-cover transition duration-300 hover:scale-105" loading="lazy">
             </div>
             <div class="flex flex-1 flex-col justify-between p-6">
                 <div>
@@ -114,7 +119,7 @@
         <!-- Kotak Gede (Platter) -->
         <div class="flex flex-col justify-between overflow-hidden rounded-xl border-2 border-slate-900 bg-white shadow-sm">
             <div class="h-52 w-full overflow-hidden bg-slate-100">
-                <img src="/assets/img/paket-kotak-gede.jpg" alt="Kotak Gede Platter 45 Pcs Dimsum Jakarta" class="h-full w-full object-cover transition duration-300 hover:scale-105" loading="lazy">
+                <img src="<?= e($gedeImg) ?>" alt="Kotak Gede Platter 45 Pcs Dimsum Jakarta" class="h-full w-full object-cover transition duration-300 hover:scale-105" loading="lazy">
             </div>
             <div class="flex flex-1 flex-col justify-between p-6">
                 <div>
