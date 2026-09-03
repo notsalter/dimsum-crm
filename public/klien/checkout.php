@@ -86,6 +86,7 @@ foreach ($allProducts as $product) {
         'price'           => (float) $product['price'],
         'pcs_per_unit'    => (int) $product['pcs_per_unit'],
         'is_customizable' => (bool) $product['is_customizable'],
+        'image'           => $product['image'] ?? null,
     ];
 
     if ((int) $product['is_customizable'] === 1) {
