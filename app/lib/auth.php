@@ -34,7 +34,7 @@ function auth_is_admin(): bool
 function auth_find_by_email(PDO $db, string $email): ?array
 {
     $stmt = $db->prepare(
-        'SELECT id, name, business_name, email, role, password
+        'SELECT id, name, business_name, email, phone, role, password
          FROM users
          WHERE email = ?
          LIMIT 1'
@@ -45,9 +45,62 @@ function auth_find_by_email(PDO $db, string $email): ?array
     return $user === false ? null : $user;
 }
 
-function auth_attempt(PDO $db, string $email, string $password): ?array
+function auth_find_by_phone(PDO $db, string $phone): ?array
 {
-    $user = auth_find_by_email($db, $email);
+    $raw = trim($phone);
+    if ($raw === '') {
+        return null;
+    }
+
+    $digits = preg_replace('/\D+/', '', $raw);
+    $variants = array_unique(array_filter([
+        $raw,
+        $digits,
+        str_starts_with($digits, '62') ? '0' . substr($digits, 2) : '',
+        str_starts_with($digits, '0') ? '62' . substr($digits, 1) : '',
+        str_starts_with($digits, '0') ? '+62' . substr($digits, 1) : '',
+    ]));
+
+    if ($variants === []) {
+        return null;
+    }
+
+    $in = implode(',', array_fill(0, count($variants), '?'));
+    $stmt = $db->prepare(
+        "SELECT id, name, business_name, email, phone, role, password
+         FROM users
+         WHERE phone IN ($in)
+         ORDER BY id ASC
+         LIMIT 1"
+    );
+    $stmt->execute(array_values($variants));
+    $user = $stmt->fetch();
+
+    return $user === false ? null : $user;
+}
+
+function auth_find_by_identity(PDO $db, string $identity): ?array
+{
+    $trimmed = trim($identity);
+    if ($trimmed === '') {
+        return null;
+    }
+
+    if (str_contains($trimmed, '@')) {
+        return auth_find_by_email($db, $trimmed);
+    }
+
+    $user = auth_find_by_phone($db, $trimmed);
+    if ($user !== null) {
+        return $user;
+    }
+
+    return auth_find_by_email($db, $trimmed);
+}
+
+function auth_attempt(PDO $db, string $identity, string $password): ?array
+{
+    $user = auth_find_by_identity($db, $identity);
 
     if ($user === null || !password_verify($password, $user['password'])) {
         return null;

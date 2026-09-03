@@ -8,9 +8,11 @@ $inputClass = 'mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm 
         <?= csrf_field() ?>
 
         <div>
-            <label for="email" class="block text-sm font-medium text-slate-700">Email</label>
-            <input id="email" name="email" type="email" maxlength="255" required autofocus
-                   value="<?= e(old('email')) ?>" class="<?= $inputClass ?>">
+            <label for="login" class="block text-sm font-medium text-slate-700">Email atau Nomor Telepon / WhatsApp</label>
+            <input id="login" name="login" type="text" maxlength="255" required autofocus
+                   placeholder="nama@perusahaan.com atau 081234567890"
+                   autocomplete="username"
+                   value="<?= e(old('login', old('email'))) ?>" class="<?= $inputClass ?>">
         </div>
 
         <div>
