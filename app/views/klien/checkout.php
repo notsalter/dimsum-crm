@@ -220,10 +220,20 @@ $isAdminEntry = $isAdminEntry ?? false;
                 <div class="mt-4 divide-y divide-slate-100">
                     <?php foreach ($customizableProducts as $product): ?>
                         <div class="flex items-center justify-between py-3.5" data-product-id="<?= e($product['id']) ?>">
-                            <div>
-                                <div class="font-medium text-slate-900"><?= e($product['name']) ?></div>
-                                <div class="text-xs text-slate-500"><?= e($product['description'] ?? 'Pcs per unit: 1') ?></div>
-                                <div class="mt-0.5 text-xs font-semibold text-slate-700"><?= e(rupiah($product['price'])) ?> / pc</div>
+                            <div class="flex items-center gap-3">
+                                <?php if (!empty($product['image'])): ?>
+                                    <img src="/assets/img/products/<?= e($product['image']) ?>" alt="<?= e($product['name']) ?>"
+                                         class="h-12 w-12 shrink-0 rounded-lg object-cover border border-slate-200" loading="lazy">
+                                <?php else: ?>
+                                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-400">
+                                        -
+                                    </div>
+                                <?php endif; ?>
+                                <div>
+                                    <div class="font-medium text-slate-900"><?= e($product['name']) ?></div>
+                                    <div class="text-xs text-slate-500"><?= e($product['description'] ?? 'Pcs per unit: 1') ?></div>
+                                    <div class="mt-0.5 text-xs font-semibold text-slate-700"><?= e(rupiah($product['price'])) ?> / pc</div>
+                                </div>
                             </div>
                             <div class="flex items-center gap-2">
                                 <button type="button" class="btn-qty-minus h-8 w-8 rounded-md border border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100 focus:outline-none" data-target="qty-<?= e($product['id']) ?>">-</button>
@@ -262,10 +272,20 @@ $isAdminEntry = $isAdminEntry ?? false;
                 <div class="mt-4 divide-y divide-slate-100">
                     <?php foreach ($fixedProducts as $product): ?>
                         <div class="flex items-center justify-between py-3.5" data-product-id="<?= e($product['id']) ?>">
-                            <div>
-                                <div class="font-medium text-slate-900"><?= e($product['name']) ?></div>
-                                <div class="text-xs text-slate-500"><?= e($product['description'] ?? '') ?> (<?= e($product['pcs_per_unit']) ?> pcs)</div>
-                                <div class="mt-0.5 text-xs font-semibold text-slate-700"><?= e(rupiah($product['price'])) ?></div>
+                            <div class="flex items-center gap-3">
+                                <?php if (!empty($product['image'])): ?>
+                                    <img src="/assets/img/products/<?= e($product['image']) ?>" alt="<?= e($product['name']) ?>"
+                                         class="h-12 w-12 shrink-0 rounded-lg object-cover border border-slate-200" loading="lazy">
+                                <?php else: ?>
+                                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-xs text-slate-400">
+                                        -
+                                    </div>
+                                <?php endif; ?>
+                                <div>
+                                    <div class="font-medium text-slate-900"><?= e($product['name']) ?></div>
+                                    <div class="text-xs text-slate-500"><?= e($product['description'] ?? '') ?> (<?= e($product['pcs_per_unit']) ?> pcs)</div>
+                                    <div class="mt-0.5 text-xs font-semibold text-slate-700"><?= e(rupiah($product['price'])) ?></div>
+                                </div>
                             </div>
                             <div class="flex items-center gap-2">
                                 <button type="button" class="btn-qty-minus h-8 w-8 rounded-md border border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100 focus:outline-none" data-target="qty-<?= e($product['id']) ?>">-</button>
@@ -586,13 +606,19 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>`;
                 } else {
                     const prod = catalog[item.product_id];
+                    const imgTag = prod && prod.image
+                        ? `<img src="/assets/img/products/${prod.image}" alt="${prod.name}" class="h-7 w-7 shrink-0 rounded object-cover border border-slate-200">`
+                        : '';
                     itemsHtml += `
-                        <div class="flex items-center justify-between py-2 text-slate-700">
-                            <div>
-                                <span class="font-medium text-slate-900">${prod.name}</span>
-                                <span class="text-slate-400"> &times; ${item.quantity}</span>
+                        <div class="flex items-center justify-between py-2 text-slate-700 gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                ${imgTag}
+                                <div class="truncate">
+                                    <span class="font-medium text-slate-900">${prod.name}</span>
+                                    <span class="text-slate-400"> &times; ${item.quantity}</span>
+                                </div>
                             </div>
-                            <span class="font-medium text-slate-900">${formatRupiah(item.subtotal)}</span>
+                            <span class="font-medium text-slate-900 shrink-0">${formatRupiah(item.subtotal)}</span>
                         </div>`;
                 }
             });
@@ -725,9 +751,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     </tr>`;
             } else {
                 const prod = catalog[item.product_id];
+                const imgTag = prod && prod.image
+                    ? `<img src="/assets/img/products/${prod.image}" alt="${prod.name}" class="h-6 w-6 shrink-0 rounded object-cover border border-slate-200">`
+                    : '';
                 tableRows += `
                     <tr>
-                        <td class="px-3 py-2 font-medium text-slate-900">${prod.name}</td>
+                        <td class="px-3 py-2 font-medium text-slate-900">
+                            <div class="flex items-center gap-2">
+                                ${imgTag}
+                                <span>${prod.name}</span>
+                            </div>
+                        </td>
                         <td class="px-3 py-2 text-center text-slate-600">${item.quantity} unit</td>
                         <td class="px-3 py-2 text-right font-medium text-slate-900">${formatRupiah(item.subtotal)}</td>
                     </tr>`;
