@@ -1,13 +1,16 @@
 <!-- Hero Section -->
-<div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-12">
-    <div class="max-w-3xl">
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">
+<div class="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-12" style="background-image: url('/assets/img/hero-bg.jpg'); background-size: cover; background-position: center right;">
+    <!-- Gentle ambient overlay for maximum readability and natural blending -->
+    <div class="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/35 pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50/90 px-3 py-1 text-xs font-semibold text-amber-900 shadow-sm">
             Katering Dimsum Halal & Higienis untuk Korporat & Acara Kantor
         </span>
         <h1 class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Katering Dimsum Premium untuk Acara & Kantor Anda
         </h1>
-        <p class="mt-4 text-base leading-relaxed text-slate-600">
+        <p class="mt-4 text-base leading-relaxed text-slate-700">
             Sajikan hidangan dimsum hangat dan lezat untuk rapat direksi, seminar kantor, gathering perusahaan, atau acara keluarga. Pilih paket praktis siap santap atau racik komposisi sendiri dengan sistem <strong>Build-Your-Own-Box (BYOB)</strong>.
         </p>
 
@@ -16,27 +19,27 @@
                 <?= e($orderLabel) ?>
             </a>
             <?php if (!auth_check()): ?>
-                <a href="/register.php" class="rounded-md border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <a href="/register.php" class="rounded-md border border-slate-300 bg-white/90 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-white shadow-sm">
                     Daftar Akun Perusahaan
                 </a>
             <?php endif; ?>
-            <a href="#paket-katering" class="rounded-md px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900">
+            <a href="#paket-katering" class="rounded-md px-4 py-2.5 text-sm font-medium text-slate-700 hover:text-slate-900">
                 Lihat Menu & Harga
             </a>
         </div>
 
-        <div class="mt-8 grid grid-cols-2 gap-4 border-t border-slate-100 pt-6 text-xs text-slate-600 sm:grid-cols-3">
+        <div class="mt-8 grid grid-cols-2 gap-4 border-t border-slate-200/80 pt-6 text-xs text-slate-700 sm:grid-cols-3">
             <div class="flex items-center gap-2">
                 <svg class="h-4 w-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                <span>Bahan Segar Setiap Hari</span>
+                <span class="font-medium">Bahan Segar Setiap Hari</span>
             </div>
             <div class="flex items-center gap-2">
-                <svg class="h-4 w-4 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8 17a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4zm-12-8h8l3 4v4h-2m-9 0H4a1 1 0 01-1-1V5a1 1 0 011-1h9v9H6z"/></svg>
-                <span>Kurir Toko & GoSend</span>
+                <svg class="h-4 w-4 text-slate-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M8 17a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4zm-12-8h8l3 4v4h-2m-9 0H4a1 1 0 01-1-1V5a1 1 0 011-1h9v9H6z"/></svg>
+                <span class="font-medium">Kurir Toko & GoSend</span>
             </div>
             <div class="flex items-center gap-2">
-                <svg class="h-4 w-4 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span>Faktur & Invoice Resmi</span>
+                <svg class="h-4 w-4 text-slate-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span class="font-medium">Faktur & Invoice Resmi</span>
             </div>
         </div>
     </div>
